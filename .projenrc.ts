@@ -22,12 +22,12 @@ const project = new awscdk.AwsCdkConstructLibrary({
 const armBundling = project.github?.addWorkflow("arm-bundling");
 armBundling?.on({ pullRequest: {}, workflowDispatch: {} });
 armBundling?.addJob("bundling", {
-  runsOn: ["ubuntu-24.04-arm"],
+  runsOn: ["ubuntu-26.04-arm"],
   permissions: { contents: github.workflows.JobPermission.READ },
   steps: [
-    { uses: "actions/checkout@v6" },
+    { uses: "actions/checkout@v7" },
     {
-      uses: "actions/setup-node@v6",
+      uses: "actions/setup-node@v7",
       with: { "node-version": "lts/*", "package-manager-cache": false },
     },
     { run: "yarn install --check-files" },
