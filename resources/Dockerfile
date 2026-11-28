@@ -1,7 +1,8 @@
 ARG PYTHON_VERSION=3.15
+ARG SAM_VERSION=1.174.1
 
 # SAM build image: Lambda's Python, build toolchain, and uv are already installed.
-FROM public.ecr.aws/sam/build-python${PYTHON_VERSION}:latest
+FROM public.ecr.aws/sam/build-python${PYTHON_VERSION}:${SAM_VERSION}
 
 ARG PYTHON_VERSION
 

@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { App, Stack } from "aws-cdk-lib";
-import { Architecture } from "aws-cdk-lib/aws-lambda";
+import { Architecture, Runtime } from "aws-cdk-lib/aws-lambda";
 import { PythonFunction } from "../src/lambda";
 
 const dockerAvailable = (() => {
@@ -18,16 +18,16 @@ const dockerAvailable = (() => {
 
 const maybe = dockerAvailable ? it : it.skip;
 
+const architecture =
+  process.env.TEST_ARCH === "arm64" ? Architecture.ARM_64 : Architecture.X86_64;
+
 jest.setTimeout(900_000);
 
-function synthAsset(rootDir: string): string {
+function synthAsset(rootDir: string, runtime?: Runtime): string {
   const outdir = fs.mkdtempSync(path.join(os.tmpdir(), "cdk-out-"));
   const app = new App({ outdir });
   const stack = new Stack(app, "S");
-  new PythonFunction(stack, "Fn", {
-    rootDir,
-    architecture: Architecture.X86_64,
-  });
+  new PythonFunction(stack, "Fn", { rootDir, architecture, runtime });
 
   app.synth();
 
@@ -70,4 +70,16 @@ maybe("fails loudly when a dependency has no wheel", () => {
   expect(() => synthAsset(path.join(__dirname, "resources/sdist_app"))).toThrow(
     /uv|build|error/i,
   );
+});
+
+maybe("bundles the fixture on another Python runtime", () => {
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), "uv-bundle-"));
+  fs.cpSync(path.join(__dirname, "resources/basic_app"), project, {
+    recursive: true,
+  });
+
+  const assetDir = synthAsset(project, Runtime.PYTHON_3_12);
+
+  expect(fs.existsSync(path.join(assetDir, "index.py"))).toBe(true);
+  expect(fs.existsSync(path.join(assetDir, "six.py"))).toBe(true);
 });
