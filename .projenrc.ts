@@ -1,4 +1,4 @@
-import { awscdk } from "projen";
+import { awscdk, github } from "projen";
 const project = new awscdk.AwsCdkConstructLibrary({
   author: "Lucas Messenger",
   authorAddress: "1335960+layertwo@users.noreply.github.com",
@@ -18,4 +18,25 @@ const project = new awscdk.AwsCdkConstructLibrary({
   packageName: "@layertwo/cdk-constructs",
   npmRegistryUrl: "https://npm.pkg.github.com",
 });
+
+const armBundling = project.github?.addWorkflow("arm-bundling");
+armBundling?.on({ pullRequest: {}, workflowDispatch: {} });
+armBundling?.addJob("bundling", {
+  runsOn: ["ubuntu-24.04-arm"],
+  permissions: { contents: github.workflows.JobPermission.READ },
+  steps: [
+    { uses: "actions/checkout@v6" },
+    {
+      uses: "actions/setup-node@v6",
+      with: { "node-version": "lts/*", "package-manager-cache": false },
+    },
+    { run: "yarn install --check-files" },
+    {
+      name: "bundling tests",
+      run: "npx jest test/lambda-bundling.test.ts",
+      env: { TEST_ARCH: "arm64" },
+    },
+  ],
+});
+
 project.synth();
