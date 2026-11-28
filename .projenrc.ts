@@ -19,11 +19,22 @@ const project = new awscdk.AwsCdkConstructLibrary({
   npmRegistryUrl: "https://npm.pkg.github.com",
 });
 
-const armBundling = project.github?.addWorkflow("arm-bundling");
-armBundling?.on({ pullRequest: {}, workflowDispatch: {} });
-armBundling?.addJob("bundling", {
-  runsOn: ["ubuntu-26.04-arm"],
+const bundling = project.github?.addWorkflow("bundling");
+bundling?.on({ pullRequest: {}, workflowDispatch: {} });
+bundling?.addJob("bundling", {
+  runsOn: ["${{ matrix.runner }}"],
   permissions: { contents: github.workflows.JobPermission.READ },
+  strategy: {
+    failFast: false,
+    matrix: {
+      include: [
+        { runner: "ubuntu-latest", arch: "x86_64", runtime: "3.12" },
+        { runner: "ubuntu-latest", arch: "x86_64", runtime: "3.15" },
+        { runner: "ubuntu-26.04-arm", arch: "arm64", runtime: "3.12" },
+        { runner: "ubuntu-26.04-arm", arch: "arm64", runtime: "3.15" },
+      ],
+    },
+  },
   steps: [
     { uses: "actions/checkout@v7" },
     {
@@ -34,9 +45,14 @@ armBundling?.addJob("bundling", {
     {
       name: "bundling tests",
       run: "npx jest test/lambda-bundling.test.ts",
-      env: { TEST_ARCH: "arm64" },
+      env: {
+        TEST_ARCH: "${{ matrix.arch }}",
+        TEST_RUNTIME: "${{ matrix.runtime }}",
+      },
     },
   ],
 });
+
+project.addGitIgnore(".DS_Store");
 
 project.synth();

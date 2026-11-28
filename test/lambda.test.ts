@@ -4,7 +4,7 @@ import * as path from "node:path";
 import { App, FileSystem, IgnoreMode, Stack } from "aws-cdk-lib";
 import { Template } from "aws-cdk-lib/assertions";
 import { Architecture, AssetCode, Runtime } from "aws-cdk-lib/aws-lambda";
-import { PythonFunction, uvCode } from "../src/lambda";
+import { PythonFunction, uvCode, UvLayer } from "../src/lambda";
 import { DEFAULT_HASH_EXCLUDES } from "../src/uv-bundling";
 
 function tempProject(): string {
@@ -184,5 +184,116 @@ describe("asset hash", () => {
     fs.mkdirSync(path.join(dir, "notes"));
     fs.writeFileSync(path.join(dir, "notes", "todo.txt"), "changed");
     expect(fingerprint(dir, ["**/notes/**"])).toBe(before);
+  });
+});
+
+describe("UvLayer", () => {
+  const rootDir = tempProject();
+
+  it("defaults to Python 3.15, ARM64 and layer compatibility", () => {
+    const layer = new UvLayer(stack(), "Deps", { rootDir });
+    expect(layer.runtime.name).toBe("python3.15");
+    expect(layer.architecture).toBe(Architecture.ARM_64);
+    expect(layer.compatibleRuntimes?.map((r) => r.name)).toEqual([
+      "python3.15",
+    ]);
+  });
+
+  it("synthesizes a compatible layer version", () => {
+    const st = stack();
+    new UvLayer(st, "Deps", { rootDir });
+    Template.fromStack(st).hasResourceProperties("AWS::Lambda::LayerVersion", {
+      CompatibleRuntimes: ["python3.15"],
+      CompatibleArchitectures: ["arm64"],
+    });
+  });
+
+  it("rejects a non-Python runtime", () => {
+    expect(
+      () =>
+        new UvLayer(stack(), "Deps", {
+          rootDir,
+          runtime: Runtime.NODEJS_22_X,
+        }),
+    ).toThrow("only supports Python runtimes");
+  });
+
+  it("rejects bundling options that disagree with the layer", () => {
+    expect(
+      () =>
+        new UvLayer(stack(), "Deps", {
+          rootDir,
+          runtime: Runtime.PYTHON_3_13,
+          bundling: { runtime: Runtime.PYTHON_3_12 },
+        }),
+    ).toThrow("bundling.runtime must match the function runtime");
+
+    expect(
+      () =>
+        new UvLayer(stack(), "Deps", {
+          rootDir,
+          bundling: { architecture: Architecture.X86_64 },
+        }),
+    ).toThrow("bundling.architecture must match the function architecture");
+
+    expect(
+      () =>
+        new UvLayer(stack(), "Deps", {
+          rootDir,
+          bundling: { platform: "linux/amd64" },
+        }),
+    ).toThrow("bundling.platform must match the function architecture");
+  });
+
+  it("rejects a custom bundling command", () => {
+    expect(
+      () =>
+        new UvLayer(stack(), "Deps", {
+          rootDir,
+          bundling: { command: ["true"] },
+        }),
+    ).toThrow("bundling.command is not supported for layers");
+  });
+
+  it("rejects a custom bundling targetDir", () => {
+    expect(
+      () =>
+        new UvLayer(stack(), "Deps", {
+          rootDir,
+          bundling: { targetDir: "deps" },
+        }),
+    ).toThrow("bundling.targetDir is not supported for layers");
+  });
+
+  it("adds the layer to a function", () => {
+    const st = stack();
+    const layer = new UvLayer(st, "Deps", { rootDir });
+    new PythonFunction(st, "Fn", { rootDir, layers: [layer] });
+    const functions = Template.fromStack(st).findResources(
+      "AWS::Lambda::Function",
+    );
+    expect(Object.values(functions)[0].Properties.Layers).toHaveLength(1);
+  });
+
+  it("rejects a function whose runtime or architecture differs", () => {
+    const layer = new UvLayer(stack(), "Deps", { rootDir });
+
+    expect(
+      () =>
+        new PythonFunction(stack(), "Fn", {
+          rootDir,
+          architecture: Architecture.X86_64,
+          layers: [layer],
+        }),
+    ).toThrow("UvLayer runtime and architecture must match the function");
+
+    expect(
+      () =>
+        new PythonFunction(stack(), "Fn", {
+          rootDir,
+          runtime: Runtime.PYTHON_3_13,
+          layers: [layer],
+        }),
+    ).toThrow("UvLayer runtime and architecture must match the function");
   });
 });

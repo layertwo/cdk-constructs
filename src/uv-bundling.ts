@@ -36,7 +36,7 @@ export const DEFAULT_HASH_EXCLUDES = [
 export interface ICommandHooks {
   /** Runs after the source is copied, before dependencies are installed. */
   beforeBundling(inputDir: string, outputDir: string): string[];
-  /** Runs after dependencies are installed. */
+  /** Runs after dependencies are installed. With a `targetDir` bundle, `outputDir` is that subdirectory. */
   afterBundling(inputDir: string, outputDir: string): string[];
 }
 
@@ -56,6 +56,8 @@ export interface UvBundlingProps extends DockerRunOptions {
   readonly cacheTo?: DockerCacheOption;
   /** Extra paths to leave out of the bundle; added to `DEFAULT_ASSET_EXCLUDES`. */
   readonly assetExcludes?: string[];
+  /** Install dependencies into this subdirectory and ship only it; `python` gives a Lambda layer layout. @default "." */
+  readonly targetDir?: string;
   /** Commands to run around bundling. */
   readonly commandHooks?: ICommandHooks;
   /** How the container shares the input and output directories. */
@@ -93,6 +95,7 @@ export class UvBundling {
   public readonly bundlingFileAccess?: BundlingFileAccess;
 
   private readonly props: UvBundlingProps;
+  private readonly targetDir: string;
   private readonly cacheFrom?: DockerCacheOption[];
   private readonly cacheTo?: DockerCacheOption;
   private _image?: DockerImage;
@@ -105,6 +108,13 @@ export class UvBundling {
     this.props = rest;
     this.cacheFrom = cacheFrom;
     this.cacheTo = cacheTo;
+    this.targetDir = props.targetDir ?? ".";
+    const unsafeTarget =
+      !/^[\w.-]+(?:\/[\w.-]+)*$/.test(this.targetDir) ||
+      this.targetDir.split("/").includes("..");
+    if (this.targetDir !== "." && unsafeTarget) {
+      throw new Error("targetDir must be a relative path inside the output");
+    }
     // Cache options only speed up the build, so keep them out of the asset hash.
     Object.defineProperty(this, "cacheFrom", { enumerable: false });
     Object.defineProperty(this, "cacheTo", { enumerable: false });
@@ -145,6 +155,7 @@ export class UvBundling {
   private createCommand(): string[] {
     const inputDir = "/asset-input";
     const outputDir = "/asset-output";
+    const projectDir = "/tmp/uv-project";
     const assetExcludes = [
       ...DEFAULT_ASSET_EXCLUDES,
       ...(this.props.assetExcludes ?? []),
@@ -154,18 +165,36 @@ export class UvBundling {
     const excludes = assetExcludes
       .map((exclude) => `--exclude=${exclude.replace(/\/+$/, "")}`)
       .join(" ");
+    const before = hooks?.beforeBundling(inputDir, outputDir) ?? [];
+    const installDir =
+      this.targetDir === "." ? outputDir : `${outputDir}/${this.targetDir}`;
+    const after = hooks?.afterBundling(inputDir, installDir) ?? [];
 
-    const steps = [
-      "set -o pipefail",
-      ...(hooks?.beforeBundling(inputDir, outputDir) ?? []),
-      `tar -C ${inputDir} -cf - ${excludes} . | tar -C ${outputDir} -xf -`,
-      `cd ${outputDir}`,
-      "uv sync --no-dev --frozen --no-editable --link-mode=copy",
-      "uv export --no-dev --frozen --no-editable --format requirements-txt > /tmp/requirements.txt",
-      "uv pip install -r /tmp/requirements.txt --target . --reinstall --compile-bytecode --link-mode=copy",
-      `rm -rf ${outputDir}/.venv ${outputDir}/uv.lock`,
-      ...(hooks?.afterBundling(inputDir, outputDir) ?? []),
-    ];
+    const steps =
+      this.targetDir === "."
+        ? [
+            "set -o pipefail",
+            ...before,
+            `tar -C ${inputDir} -cf - ${excludes} . | tar -C ${outputDir} -xf -`,
+            `cd ${outputDir}`,
+            "uv sync --no-dev --frozen --no-editable --link-mode=copy",
+            "uv export --no-dev --frozen --no-editable --format requirements-txt > /tmp/requirements.txt",
+            "uv pip install -r /tmp/requirements.txt --target . --reinstall --compile-bytecode --link-mode=copy",
+            `rm -rf ${outputDir}/.venv ${outputDir}/uv.lock`,
+            ...after,
+          ]
+        : [
+            "set -o pipefail",
+            ...before,
+            `mkdir -p ${projectDir} ${outputDir}/${this.targetDir}`,
+            `tar -C ${inputDir} -cf - ${excludes} . | tar -C ${projectDir} -xf -`,
+            `cd ${projectDir}`,
+            "uv sync --no-dev --frozen --no-editable --link-mode=copy",
+            "uv export --no-dev --frozen --no-editable --no-emit-project --format requirements-txt > /tmp/requirements.txt",
+            `uv pip install -r /tmp/requirements.txt --target ${outputDir}/${this.targetDir} --reinstall --compile-bytecode --link-mode=copy`,
+            `cd ${outputDir}`,
+            ...after,
+          ];
 
     return ["bash", "-c", steps.join(" && ")];
   }

@@ -21,15 +21,16 @@ npm install @layertwo/cdk-constructs
 
 ## Constructs
 
-| Construct | Extends | Enforced behaviour |
-| --- | --- | --- |
-| `SecureBucket` | `s3.Bucket` | Blocks all public access, S3-managed encryption, SSL enforced. Versioning on by default (`versioned: false` to opt out). |
-| `SecureTable` | `dynamodb.Table` | On-demand billing (`PAY_PER_REQUEST`), point-in-time recovery always enabled. |
-| `GitHubOidcRole` | `iam.Role` | Role assumable by GitHub Actions via OIDC, scoped to a repo and optionally a branch or environment. |
-| `DnsValidatedCertificate` | `certificatemanager.Certificate` | Always DNS-validated against the supplied Route53 hosted zone. |
-| `PythonFunction` | `lambda.Function` | Bundles a `uv` project in Docker, hashes the source tree (no re-upload when nothing changed), ARM64 + Python 3.15 by default. |
+| Construct                 | Extends                          | Enforced behaviour                                                                                                            |
+| ------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `SecureBucket`            | `s3.Bucket`                      | Blocks all public access, S3-managed encryption, SSL enforced. Versioning on by default (`versioned: false` to opt out).      |
+| `SecureTable`             | `dynamodb.Table`                 | On-demand billing (`PAY_PER_REQUEST`), point-in-time recovery always enabled.                                                 |
+| `GitHubOidcRole`          | `iam.Role`                       | Role assumable by GitHub Actions via OIDC, scoped to a repo and optionally a branch or environment.                           |
+| `DnsValidatedCertificate` | `certificatemanager.Certificate` | Always DNS-validated against the supplied Route53 hosted zone.                                                                |
+| `PythonFunction`          | `lambda.Function`                | Bundles a `uv` project in Docker, hashes the source tree (no re-upload when nothing changed), ARM64 + Python 3.15 by default. |
+| `UvLayer`                 | `lambda.LayerVersion`            | Packages a `uv` project's dependencies under `/opt/python`, ARM64 + Python 3.15 by default.                                   |
 
-Everything marked *enforced* is hardcoded after your props are spread in — passing your own value for it is silently ignored. All other props pass straight through to the parent construct.
+Everything marked _enforced_ is hardcoded after your props are spread in — passing your own value for it is silently ignored. All other props pass straight through to the parent construct.
 
 ## Usage
 
@@ -41,6 +42,7 @@ import {
   PythonFunction,
   SecureBucket,
   SecureTable,
+  UvLayer,
 } from "@layertwo/cdk-constructs";
 import { HostedZone } from "aws-cdk-lib/aws-route53";
 
@@ -62,7 +64,9 @@ const deployRole = new GitHubOidcRole(this, "DeployRole", {
 // ACM certificate validated via Route53
 new DnsValidatedCertificate(this, "Cert", {
   domainName: "example.com",
-  hostedZone: HostedZone.fromLookup(this, "Zone", { domainName: "example.com" }),
+  hostedZone: HostedZone.fromLookup(this, "Zone", {
+    domainName: "example.com",
+  }),
 });
 
 // Python Lambda from a uv project (built in Docker at synth time)
@@ -106,6 +110,23 @@ new PythonFunction(this, "Fetcher", {
 ```
 
 The default image is AWS's SAM build image for the selected Python version, so dependencies that need a C toolchain build normally. Pass `bundling.image` to use your own build image.
+
+### Python layers
+
+`UvLayer` packages a project's third-party dependencies into a layer at `/opt/python`. It uses the same bundling engine and defaults as `PythonFunction`; pass it through the function's `layers` prop. A layer is built for one runtime and architecture, so keep them aligned with the functions that use it.
+
+`PythonFunction` still installs its own project's dependencies into the function package, so the layer only saves space when the function's project holds app code and no runtime dependencies. Put the dependencies in the layer's project, or share one layer across functions.
+
+```typescript
+const deps = new UvLayer(this, "Deps", {
+  rootDir: path.join(__dirname, "../layers/deps"),
+});
+
+new PythonFunction(this, "Fetcher", {
+  rootDir: path.join(__dirname, "../services/fetcher"),
+  layers: [deps],
+});
+```
 
 ## Development
 

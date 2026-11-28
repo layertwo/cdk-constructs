@@ -37,8 +37,8 @@
     "constructs",
     "projen",
     "actions/checkout",
-    "actions/setup-node",
     "actions/download-artifact",
+    "actions/setup-node",
     "amannn/action-semantic-pull-request",
     "actions/upload-artifact"
   ]
