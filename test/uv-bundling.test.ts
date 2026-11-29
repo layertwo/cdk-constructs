@@ -124,4 +124,41 @@ describe("UvBundling", () => {
     );
     expect(script).toContain("rm -rf /asset-output/.venv");
   });
+
+  it("installs into a subdirectory and ships only that directory", () => {
+    const script = new UvBundling({ targetDir: "python" }).command[2];
+    expect(script).toContain("/tmp/uv-project");
+    expect(script).toContain("--target /asset-output/python");
+    expect(script).toContain("--no-emit-project");
+    expect(script).not.toContain("--target .");
+  });
+
+  it("hands afterBundling the directory the bundle is installed into", () => {
+    const seen: string[] = [];
+    const commandHooks = {
+      beforeBundling: () => [],
+      afterBundling: (_input: string, output: string) => {
+        seen.push(output);
+        return [];
+      },
+    };
+
+    new UvBundling({ commandHooks });
+    new UvBundling({ targetDir: "python", commandHooks });
+
+    expect(seen).toEqual(["/asset-output", "/asset-output/python"]);
+  });
+
+  it("rejects target directories outside the output", () => {
+    for (const targetDir of [
+      "/tmp/x",
+      "../x",
+      "a/../../x",
+      "",
+      "a b",
+      "x; rm -rf /asset-input",
+    ]) {
+      expect(() => new UvBundling({ targetDir })).toThrow("targetDir");
+    }
+  });
 });

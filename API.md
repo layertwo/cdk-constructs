@@ -4784,6 +4784,433 @@ Uniquely identifies this class.
 
 ---
 
+### UvLayer <a name="UvLayer" id="@layertwo/cdk-constructs.UvLayer"></a>
+
+A Lambda layer that packages a uv project's dependencies under `/opt/python`.
+
+#### Initializers <a name="Initializers" id="@layertwo/cdk-constructs.UvLayer.Initializer"></a>
+
+```typescript
+import { UvLayer } from '@layertwo/cdk-constructs'
+
+new UvLayer(scope: Construct, id: string, props: UvLayerProps)
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.Initializer.parameter.scope">scope</a></code> | <code>constructs.Construct</code> | *No description.* |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.Initializer.parameter.id">id</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.Initializer.parameter.props">props</a></code> | <code><a href="#@layertwo/cdk-constructs.UvLayerProps">UvLayerProps</a></code> | *No description.* |
+
+---
+
+##### `scope`<sup>Required</sup> <a name="scope" id="@layertwo/cdk-constructs.UvLayer.Initializer.parameter.scope"></a>
+
+- *Type:* constructs.Construct
+
+---
+
+##### `id`<sup>Required</sup> <a name="id" id="@layertwo/cdk-constructs.UvLayer.Initializer.parameter.id"></a>
+
+- *Type:* string
+
+---
+
+##### `props`<sup>Required</sup> <a name="props" id="@layertwo/cdk-constructs.UvLayer.Initializer.parameter.props"></a>
+
+- *Type:* <a href="#@layertwo/cdk-constructs.UvLayerProps">UvLayerProps</a>
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.toString">toString</a></code> | Returns a string representation of this construct. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.with">with</a></code> | Applies one or more mixins to this construct. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.applyCrossStackReferenceStrength">applyCrossStackReferenceStrength</a></code> | Override the cross-stack reference strength for this resource. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.applyRemovalPolicy">applyRemovalPolicy</a></code> | Apply the given removal policy to this resource. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.addPermission">addPermission</a></code> | Add permission for this layer version to specific entities. |
+
+---
+
+##### `toString` <a name="toString" id="@layertwo/cdk-constructs.UvLayer.toString"></a>
+
+```typescript
+public toString(): string
+```
+
+Returns a string representation of this construct.
+
+##### `with` <a name="with" id="@layertwo/cdk-constructs.UvLayer.with"></a>
+
+```typescript
+public with(mixins: ...IMixin[]): IConstruct
+```
+
+Applies one or more mixins to this construct.
+
+Mixins are applied in order. The list of constructs is captured at the
+start of the call, so constructs added by a mixin will not be visited.
+Use multiple `with()` calls if subsequent mixins should apply to added
+constructs.
+
+###### `mixins`<sup>Required</sup> <a name="mixins" id="@layertwo/cdk-constructs.UvLayer.with.parameter.mixins"></a>
+
+- *Type:* ...constructs.IMixin[]
+
+---
+
+##### `applyCrossStackReferenceStrength` <a name="applyCrossStackReferenceStrength" id="@layertwo/cdk-constructs.UvLayer.applyCrossStackReferenceStrength"></a>
+
+```typescript
+public applyCrossStackReferenceStrength(strength: ReferenceStrength): void
+```
+
+Override the cross-stack reference strength for this resource.
+
+When set, any cross-stack reference to this resource will use the specified
+mechanism instead of the global default determined by the
+`@aws-cdk/core:defaultCrossStackReferences` context key. This is useful for
+selectively weakening specific references to avoid the "deadly embrace" problem
+without changing the app-wide default.
+
+###### `strength`<sup>Required</sup> <a name="strength" id="@layertwo/cdk-constructs.UvLayer.applyCrossStackReferenceStrength.parameter.strength"></a>
+
+- *Type:* aws-cdk-lib.ReferenceStrength
+
+The reference strength to use for this resource.
+
+---
+
+##### `applyRemovalPolicy` <a name="applyRemovalPolicy" id="@layertwo/cdk-constructs.UvLayer.applyRemovalPolicy"></a>
+
+```typescript
+public applyRemovalPolicy(policy: RemovalPolicy): void
+```
+
+Apply the given removal policy to this resource.
+
+The Removal Policy controls what happens to this resource when it stops
+being managed by CloudFormation, either because you've removed it from the
+CDK application or because you've made a change that requires the resource
+to be replaced.
+
+The resource can be deleted (`RemovalPolicy.DESTROY`), or left in your AWS
+account for data recovery and cleanup later (`RemovalPolicy.RETAIN`).
+
+###### `policy`<sup>Required</sup> <a name="policy" id="@layertwo/cdk-constructs.UvLayer.applyRemovalPolicy.parameter.policy"></a>
+
+- *Type:* aws-cdk-lib.RemovalPolicy
+
+---
+
+##### `addPermission` <a name="addPermission" id="@layertwo/cdk-constructs.UvLayer.addPermission"></a>
+
+```typescript
+public addPermission(id: string, permission: LayerVersionPermission): void
+```
+
+Add permission for this layer version to specific entities.
+
+Usage within
+the same account where the layer is defined is always allowed and does not
+require calling this method. Note that the principal that creates the
+Lambda function using the layer (for example, a CloudFormation changeset
+execution role) also needs to have the ``lambda:GetLayerVersion``
+permission on the layer version.
+
+###### `id`<sup>Required</sup> <a name="id" id="@layertwo/cdk-constructs.UvLayer.addPermission.parameter.id"></a>
+
+- *Type:* string
+
+---
+
+###### `permission`<sup>Required</sup> <a name="permission" id="@layertwo/cdk-constructs.UvLayer.addPermission.parameter.permission"></a>
+
+- *Type:* aws-cdk-lib.aws_lambda.LayerVersionPermission
+
+---
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.isOwnedResource">isOwnedResource</a></code> | Returns true if the construct was created by CDK, and false otherwise. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.isResource">isResource</a></code> | Check whether the given construct is a Resource. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.fromLayerVersionArn">fromLayerVersionArn</a></code> | Imports a layer version by ARN. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.fromLayerVersionAttributes">fromLayerVersionAttributes</a></code> | Imports a Layer that has been defined externally. |
+
+---
+
+##### `isConstruct` <a name="isConstruct" id="@layertwo/cdk-constructs.UvLayer.isConstruct"></a>
+
+```typescript
+import { UvLayer } from '@layertwo/cdk-constructs'
+
+UvLayer.isConstruct(x: any)
+```
+
+Checks if `x` is a construct.
+
+Use this method instead of `instanceof` to properly detect `Construct`
+instances, even when the construct library is symlinked.
+
+Explanation: in JavaScript, multiple copies of the `constructs` library on
+disk are seen as independent, completely different libraries. As a
+consequence, the class `Construct` in each copy of the `constructs` library
+is seen as a different class, and an instance of one class will not test as
+`instanceof` the other class. `npm install` will not create installations
+like this, but users may manually symlink construct libraries together or
+use a monorepo tool: in those cases, multiple copies of the `constructs`
+library can be accidentally installed, and `instanceof` will behave
+unpredictably. It is safest to avoid using `instanceof`, and using
+this type-testing method instead.
+
+###### `x`<sup>Required</sup> <a name="x" id="@layertwo/cdk-constructs.UvLayer.isConstruct.parameter.x"></a>
+
+- *Type:* any
+
+Any object.
+
+---
+
+##### `isOwnedResource` <a name="isOwnedResource" id="@layertwo/cdk-constructs.UvLayer.isOwnedResource"></a>
+
+```typescript
+import { UvLayer } from '@layertwo/cdk-constructs'
+
+UvLayer.isOwnedResource(construct: IConstruct)
+```
+
+Returns true if the construct was created by CDK, and false otherwise.
+
+###### `construct`<sup>Required</sup> <a name="construct" id="@layertwo/cdk-constructs.UvLayer.isOwnedResource.parameter.construct"></a>
+
+- *Type:* constructs.IConstruct
+
+---
+
+##### `isResource` <a name="isResource" id="@layertwo/cdk-constructs.UvLayer.isResource"></a>
+
+```typescript
+import { UvLayer } from '@layertwo/cdk-constructs'
+
+UvLayer.isResource(construct: IConstruct)
+```
+
+Check whether the given construct is a Resource.
+
+###### `construct`<sup>Required</sup> <a name="construct" id="@layertwo/cdk-constructs.UvLayer.isResource.parameter.construct"></a>
+
+- *Type:* constructs.IConstruct
+
+---
+
+##### `fromLayerVersionArn` <a name="fromLayerVersionArn" id="@layertwo/cdk-constructs.UvLayer.fromLayerVersionArn"></a>
+
+```typescript
+import { UvLayer } from '@layertwo/cdk-constructs'
+
+UvLayer.fromLayerVersionArn(scope: Construct, id: string, layerVersionArn: string)
+```
+
+Imports a layer version by ARN.
+
+Assumes it is compatible with all Lambda runtimes.
+
+###### `scope`<sup>Required</sup> <a name="scope" id="@layertwo/cdk-constructs.UvLayer.fromLayerVersionArn.parameter.scope"></a>
+
+- *Type:* constructs.Construct
+
+---
+
+###### `id`<sup>Required</sup> <a name="id" id="@layertwo/cdk-constructs.UvLayer.fromLayerVersionArn.parameter.id"></a>
+
+- *Type:* string
+
+---
+
+###### `layerVersionArn`<sup>Required</sup> <a name="layerVersionArn" id="@layertwo/cdk-constructs.UvLayer.fromLayerVersionArn.parameter.layerVersionArn"></a>
+
+- *Type:* string
+
+---
+
+##### `fromLayerVersionAttributes` <a name="fromLayerVersionAttributes" id="@layertwo/cdk-constructs.UvLayer.fromLayerVersionAttributes"></a>
+
+```typescript
+import { UvLayer } from '@layertwo/cdk-constructs'
+
+UvLayer.fromLayerVersionAttributes(scope: Construct, id: string, attrs: LayerVersionAttributes)
+```
+
+Imports a Layer that has been defined externally.
+
+###### `scope`<sup>Required</sup> <a name="scope" id="@layertwo/cdk-constructs.UvLayer.fromLayerVersionAttributes.parameter.scope"></a>
+
+- *Type:* constructs.Construct
+
+the parent Construct that will use the imported layer.
+
+---
+
+###### `id`<sup>Required</sup> <a name="id" id="@layertwo/cdk-constructs.UvLayer.fromLayerVersionAttributes.parameter.id"></a>
+
+- *Type:* string
+
+the id of the imported layer in the construct tree.
+
+---
+
+###### `attrs`<sup>Required</sup> <a name="attrs" id="@layertwo/cdk-constructs.UvLayer.fromLayerVersionAttributes.parameter.attrs"></a>
+
+- *Type:* aws-cdk-lib.aws_lambda.LayerVersionAttributes
+
+the properties of the imported layer.
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.property.node">node</a></code> | <code>constructs.Node</code> | The tree node. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.property.env">env</a></code> | <code>aws-cdk-lib.interfaces.ResourceEnvironment</code> | The environment this resource belongs to. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.property.stack">stack</a></code> | <code>aws-cdk-lib.Stack</code> | The stack in which this resource is defined. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.property.layerVersionArn">layerVersionArn</a></code> | <code>string</code> | The ARN of the Lambda Layer version that this Layer defines. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.property.layerVersionRef">layerVersionRef</a></code> | <code>aws-cdk-lib.interfaces.aws_lambda.LayerVersionReference</code> | A reference to a LayerVersion resource. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.property.compatibleRuntimes">compatibleRuntimes</a></code> | <code>aws-cdk-lib.aws_lambda.Runtime[]</code> | The runtimes compatible with this Layer. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.property.architecture">architecture</a></code> | <code>aws-cdk-lib.aws_lambda.Architecture</code> | Architecture the layer was built for. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.property.runtime">runtime</a></code> | <code>aws-cdk-lib.aws_lambda.Runtime</code> | Python runtime the layer was built for. |
+
+---
+
+##### `node`<sup>Required</sup> <a name="node" id="@layertwo/cdk-constructs.UvLayer.property.node"></a>
+
+```typescript
+public readonly node: Node;
+```
+
+- *Type:* constructs.Node
+
+The tree node.
+
+---
+
+##### `env`<sup>Required</sup> <a name="env" id="@layertwo/cdk-constructs.UvLayer.property.env"></a>
+
+```typescript
+public readonly env: ResourceEnvironment;
+```
+
+- *Type:* aws-cdk-lib.interfaces.ResourceEnvironment
+
+The environment this resource belongs to.
+
+For resources that are created and managed in a Stack (those created by
+creating new class instances like `new Role()`, `new Bucket()`, etc.), this
+is always the same as the environment of the stack they belong to.
+
+For referenced resources (those obtained from referencing methods like
+`Role.fromRoleArn()`, `Bucket.fromBucketName()`, etc.), they might be
+different than the stack they were imported into.
+
+---
+
+##### `stack`<sup>Required</sup> <a name="stack" id="@layertwo/cdk-constructs.UvLayer.property.stack"></a>
+
+```typescript
+public readonly stack: Stack;
+```
+
+- *Type:* aws-cdk-lib.Stack
+
+The stack in which this resource is defined.
+
+---
+
+##### `layerVersionArn`<sup>Required</sup> <a name="layerVersionArn" id="@layertwo/cdk-constructs.UvLayer.property.layerVersionArn"></a>
+
+```typescript
+public readonly layerVersionArn: string;
+```
+
+- *Type:* string
+
+The ARN of the Lambda Layer version that this Layer defines.
+
+---
+
+##### `layerVersionRef`<sup>Required</sup> <a name="layerVersionRef" id="@layertwo/cdk-constructs.UvLayer.property.layerVersionRef"></a>
+
+```typescript
+public readonly layerVersionRef: LayerVersionReference;
+```
+
+- *Type:* aws-cdk-lib.interfaces.aws_lambda.LayerVersionReference
+
+A reference to a LayerVersion resource.
+
+---
+
+##### `compatibleRuntimes`<sup>Optional</sup> <a name="compatibleRuntimes" id="@layertwo/cdk-constructs.UvLayer.property.compatibleRuntimes"></a>
+
+```typescript
+public readonly compatibleRuntimes: Runtime[];
+```
+
+- *Type:* aws-cdk-lib.aws_lambda.Runtime[]
+
+The runtimes compatible with this Layer.
+
+---
+
+##### `architecture`<sup>Required</sup> <a name="architecture" id="@layertwo/cdk-constructs.UvLayer.property.architecture"></a>
+
+```typescript
+public readonly architecture: Architecture;
+```
+
+- *Type:* aws-cdk-lib.aws_lambda.Architecture
+
+Architecture the layer was built for.
+
+---
+
+##### `runtime`<sup>Required</sup> <a name="runtime" id="@layertwo/cdk-constructs.UvLayer.property.runtime"></a>
+
+```typescript
+public readonly runtime: Runtime;
+```
+
+- *Type:* aws-cdk-lib.aws_lambda.Runtime
+
+Python runtime the layer was built for.
+
+---
+
+#### Constants <a name="Constants" id="Constants"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.UvLayer.property.PROPERTY_INJECTION_ID">PROPERTY_INJECTION_ID</a></code> | <code>string</code> | Uniquely identifies this class. |
+
+---
+
+##### `PROPERTY_INJECTION_ID`<sup>Required</sup> <a name="PROPERTY_INJECTION_ID" id="@layertwo/cdk-constructs.UvLayer.property.PROPERTY_INJECTION_ID"></a>
+
+```typescript
+public readonly PROPERTY_INJECTION_ID: string;
+```
+
+- *Type:* string
+
+Uniquely identifies this class.
+
+---
+
 ## Structs <a name="Structs" id="Structs"></a>
 
 ### DnsValidatedCertificateProps <a name="DnsValidatedCertificateProps" id="@layertwo/cdk-constructs.DnsValidatedCertificateProps"></a>
@@ -7214,6 +7641,7 @@ const uvBundlingProps: UvBundlingProps = { ... }
 | <code><a href="#@layertwo/cdk-constructs.UvBundlingProps.property.commandHooks">commandHooks</a></code> | <code><a href="#@layertwo/cdk-constructs.ICommandHooks">ICommandHooks</a></code> | Commands to run around bundling. |
 | <code><a href="#@layertwo/cdk-constructs.UvBundlingProps.property.image">image</a></code> | <code>aws-cdk-lib.DockerImage</code> | Use this image instead of the built-in SAM build image. |
 | <code><a href="#@layertwo/cdk-constructs.UvBundlingProps.property.runtime">runtime</a></code> | <code>aws-cdk-lib.aws_lambda.Runtime</code> | Python runtime to bundle; |
+| <code><a href="#@layertwo/cdk-constructs.UvBundlingProps.property.targetDir">targetDir</a></code> | <code>string</code> | Install dependencies into this subdirectory and ship only it; |
 
 ---
 
@@ -7465,6 +7893,21 @@ must belong to the Python family.
 
 ---
 
+##### `targetDir`<sup>Optional</sup> <a name="targetDir" id="@layertwo/cdk-constructs.UvBundlingProps.property.targetDir"></a>
+
+```typescript
+public readonly targetDir: string;
+```
+
+- *Type:* string
+- *Default:* "."
+
+Install dependencies into this subdirectory and ship only it;
+
+`python` gives a Lambda layer layout.
+
+---
+
 ### UvCodeProps <a name="UvCodeProps" id="@layertwo/cdk-constructs.UvCodeProps"></a>
 
 Options for `uvCode`.
@@ -7500,6 +7943,7 @@ const uvCodeProps: UvCodeProps = { ... }
 | <code><a href="#@layertwo/cdk-constructs.UvCodeProps.property.commandHooks">commandHooks</a></code> | <code><a href="#@layertwo/cdk-constructs.ICommandHooks">ICommandHooks</a></code> | Commands to run around bundling. |
 | <code><a href="#@layertwo/cdk-constructs.UvCodeProps.property.image">image</a></code> | <code>aws-cdk-lib.DockerImage</code> | Use this image instead of the built-in SAM build image. |
 | <code><a href="#@layertwo/cdk-constructs.UvCodeProps.property.runtime">runtime</a></code> | <code>aws-cdk-lib.aws_lambda.Runtime</code> | Python runtime to bundle; |
+| <code><a href="#@layertwo/cdk-constructs.UvCodeProps.property.targetDir">targetDir</a></code> | <code>string</code> | Install dependencies into this subdirectory and ship only it; |
 | <code><a href="#@layertwo/cdk-constructs.UvCodeProps.property.rootDir">rootDir</a></code> | <code>string</code> | Directory containing the uv project. |
 | <code><a href="#@layertwo/cdk-constructs.UvCodeProps.property.hashExcludes">hashExcludes</a></code> | <code>string[]</code> | Extra glob patterns to leave out of the asset hash; |
 
@@ -7753,6 +8197,21 @@ must belong to the Python family.
 
 ---
 
+##### `targetDir`<sup>Optional</sup> <a name="targetDir" id="@layertwo/cdk-constructs.UvCodeProps.property.targetDir"></a>
+
+```typescript
+public readonly targetDir: string;
+```
+
+- *Type:* string
+- *Default:* "."
+
+Install dependencies into this subdirectory and ship only it;
+
+`python` gives a Lambda layer layout.
+
+---
+
 ##### `rootDir`<sup>Required</sup> <a name="rootDir" id="@layertwo/cdk-constructs.UvCodeProps.property.rootDir"></a>
 
 ```typescript
@@ -7776,6 +8235,156 @@ public readonly hashExcludes: string[];
 Extra glob patterns to leave out of the asset hash;
 
 added to `DEFAULT_HASH_EXCLUDES`.
+
+---
+
+### UvLayerProps <a name="UvLayerProps" id="@layertwo/cdk-constructs.UvLayerProps"></a>
+
+Options for `UvLayer`.
+
+#### Initializer <a name="Initializer" id="@layertwo/cdk-constructs.UvLayerProps.Initializer"></a>
+
+```typescript
+import { UvLayerProps } from '@layertwo/cdk-constructs'
+
+const uvLayerProps: UvLayerProps = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.UvLayerProps.property.description">description</a></code> | <code>string</code> | The description the this Lambda Layer. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayerProps.property.layerVersionName">layerVersionName</a></code> | <code>string</code> | The name of the layer. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayerProps.property.license">license</a></code> | <code>string</code> | The SPDX licence identifier or URL to the license file for this layer. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayerProps.property.removalPolicy">removalPolicy</a></code> | <code>aws-cdk-lib.RemovalPolicy</code> | Whether to retain this version of the layer when a new version is added or when the stack is deleted. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayerProps.property.rootDir">rootDir</a></code> | <code>string</code> | Directory containing the uv project; |
+| <code><a href="#@layertwo/cdk-constructs.UvLayerProps.property.architecture">architecture</a></code> | <code>aws-cdk-lib.aws_lambda.Architecture</code> | Target architecture. |
+| <code><a href="#@layertwo/cdk-constructs.UvLayerProps.property.bundling">bundling</a></code> | <code><a href="#@layertwo/cdk-constructs.UvBundlingProps">UvBundlingProps</a></code> | Bundling options; |
+| <code><a href="#@layertwo/cdk-constructs.UvLayerProps.property.hashExcludes">hashExcludes</a></code> | <code>string[]</code> | Extra glob patterns to leave out of the asset hash; |
+| <code><a href="#@layertwo/cdk-constructs.UvLayerProps.property.runtime">runtime</a></code> | <code>aws-cdk-lib.aws_lambda.Runtime</code> | Python runtime; |
+
+---
+
+##### `description`<sup>Optional</sup> <a name="description" id="@layertwo/cdk-constructs.UvLayerProps.property.description"></a>
+
+```typescript
+public readonly description: string;
+```
+
+- *Type:* string
+- *Default:* No description.
+
+The description the this Lambda Layer.
+
+---
+
+##### `layerVersionName`<sup>Optional</sup> <a name="layerVersionName" id="@layertwo/cdk-constructs.UvLayerProps.property.layerVersionName"></a>
+
+```typescript
+public readonly layerVersionName: string;
+```
+
+- *Type:* string
+- *Default:* A name will be generated.
+
+The name of the layer.
+
+---
+
+##### `license`<sup>Optional</sup> <a name="license" id="@layertwo/cdk-constructs.UvLayerProps.property.license"></a>
+
+```typescript
+public readonly license: string;
+```
+
+- *Type:* string
+- *Default:* No license information will be recorded.
+
+The SPDX licence identifier or URL to the license file for this layer.
+
+---
+
+##### `removalPolicy`<sup>Optional</sup> <a name="removalPolicy" id="@layertwo/cdk-constructs.UvLayerProps.property.removalPolicy"></a>
+
+```typescript
+public readonly removalPolicy: RemovalPolicy;
+```
+
+- *Type:* aws-cdk-lib.RemovalPolicy
+- *Default:* RemovalPolicy.DESTROY
+
+Whether to retain this version of the layer when a new version is added or when the stack is deleted.
+
+---
+
+##### `rootDir`<sup>Required</sup> <a name="rootDir" id="@layertwo/cdk-constructs.UvLayerProps.property.rootDir"></a>
+
+```typescript
+public readonly rootDir: string;
+```
+
+- *Type:* string
+
+Directory containing the uv project;
+
+it needs a `uv.lock`.
+
+---
+
+##### `architecture`<sup>Optional</sup> <a name="architecture" id="@layertwo/cdk-constructs.UvLayerProps.property.architecture"></a>
+
+```typescript
+public readonly architecture: Architecture;
+```
+
+- *Type:* aws-cdk-lib.aws_lambda.Architecture
+- *Default:* Architecture.ARM_64
+
+Target architecture.
+
+---
+
+##### `bundling`<sup>Optional</sup> <a name="bundling" id="@layertwo/cdk-constructs.UvLayerProps.property.bundling"></a>
+
+```typescript
+public readonly bundling: UvBundlingProps;
+```
+
+- *Type:* <a href="#@layertwo/cdk-constructs.UvBundlingProps">UvBundlingProps</a>
+
+Bundling options;
+
+the runtime and architecture come from the layer.
+
+---
+
+##### `hashExcludes`<sup>Optional</sup> <a name="hashExcludes" id="@layertwo/cdk-constructs.UvLayerProps.property.hashExcludes"></a>
+
+```typescript
+public readonly hashExcludes: string[];
+```
+
+- *Type:* string[]
+
+Extra glob patterns to leave out of the asset hash;
+
+added to `DEFAULT_HASH_EXCLUDES`.
+
+---
+
+##### `runtime`<sup>Optional</sup> <a name="runtime" id="@layertwo/cdk-constructs.UvLayerProps.property.runtime"></a>
+
+```typescript
+public readonly runtime: Runtime;
+```
+
+- *Type:* aws-cdk-lib.aws_lambda.Runtime
+- *Default:* Runtime.PYTHON_3_15
+
+Python runtime;
+
+must belong to the Python family.
 
 ---
 
@@ -8021,6 +8630,8 @@ public afterBundling(inputDir: string, outputDir: string): string[]
 ```
 
 Runs after dependencies are installed.
+
+With a `targetDir` bundle, `outputDir` is that subdirectory.
 
 ###### `inputDir`<sup>Required</sup> <a name="inputDir" id="@layertwo/cdk-constructs.ICommandHooks.afterBundling.parameter.inputDir"></a>
 
