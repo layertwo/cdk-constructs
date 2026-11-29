@@ -4,7 +4,7 @@
 
 **@layertwo/cdk-constructs** is an AWS CDK construct library providing reusable TypeScript constructs for infrastructure as code. This library simplifies AWS infrastructure deployment by providing well-tested, composable CDK constructs that follow AWS best practices.
 
-Published to GitHub Packages (`https://npm.pkg.github.com`) as a JSII library. Only the TypeScript/JS package is published today — no Python, Java, C#, or Go targets are configured in `.projenrc.ts`.
+Published to npm (`https://registry.npmjs.org`) as a JSII library. Only the TypeScript/JS package is published today — no Python, Java, C#, or Go targets are configured in `.projenrc.ts`.
 
 ## Technology Stack
 

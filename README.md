@@ -2,18 +2,9 @@
 
 Reusable [AWS CDK](https://aws.amazon.com/cdk/) constructs with secure defaults baked in, for TypeScript projects.
 
-Published to GitHub Packages as a JSII library. Only the TypeScript/JS package is published.
+Published to [npm](https://www.npmjs.com/package/@layertwo/cdk-constructs) as a JSII library. Only the TypeScript/JS package is published.
 
 ## Installation
-
-The package lives on GitHub Packages, so point the `@layertwo` scope at it (`~/.npmrc` or project `.npmrc`):
-
-```ini
-@layertwo:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
-```
-
-Then:
 
 ```bash
 npm install @layertwo/cdk-constructs

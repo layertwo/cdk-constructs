@@ -1,4 +1,4 @@
-import { awscdk, github } from "projen";
+import { awscdk, github, javascript } from "projen";
 const project = new awscdk.AwsCdkConstructLibrary({
   author: "Lucas Messenger",
   authorAddress: "1335960+layertwo@users.noreply.github.com",
@@ -16,7 +16,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
   mutableBuild: true,
   depsUpgrade: false,
   packageName: "@layertwo/cdk-constructs",
-  npmRegistryUrl: "https://npm.pkg.github.com",
+  npmAccess: javascript.NpmAccess.PUBLIC,
+  npmRegistryUrl: "https://registry.npmjs.org",
 });
 
 const armBundling = project.github?.addWorkflow("arm-bundling");
