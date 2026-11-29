@@ -21,6 +21,9 @@ const project = new awscdk.AwsCdkConstructLibrary({
   npmTrustedPublishing: true,
 });
 
+// Local design and plan notes stay out of the repo.
+project.addGitIgnore("/docs/");
+
 const bundling = project.github?.addWorkflow("bundling");
 bundling?.on({ pullRequest: {}, workflowDispatch: {} });
 bundling?.addJob("bundling", {
