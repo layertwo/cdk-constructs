@@ -14,21 +14,26 @@ npm install @layertwo/cdk-constructs
 
 | Export                        | Applies to                       | Defaults                                                                                                                      |
 | ----------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `BucketDefaultsInjector`      | `s3.Bucket`                      | Blocks all public access, S3-managed encryption, SSL enforced, versioning on. Skips `encryption` when `encryptionKey` is set, and `blockPublicAccess` when a public `accessControl` is set. |
+| `BucketDefaultsInjector`      | `s3.Bucket`                      | Blocks all public access, S3-managed encryption, SSL enforced, TLS 1.2 minimum, versioning on. Skips `encryption` when `encryptionKey` is set, and `blockPublicAccess` when a public `accessControl` is set. |
 | `TableDefaultsInjector`       | `dynamodb.Table`                 | On-demand billing (`PAY_PER_REQUEST`), point-in-time recovery, deletion protection. Skipped when provisioned capacity is passed. |
 | `LogGroupDefaultsInjector`    | `logs.LogGroup`                  | One month retention. Logs are never destroyed with the stack.                                                  |
 | `KeyDefaultsInjector`         | `kms.Key`                        | Key rotation enabled for symmetric keys.                                                                                     |
 | `DistributionDefaultsInjector` | `cloudfront.Distribution`        | TLS 1.2 (2021) floor when a certificate is set, `PRICE_CLASS_100`.                                              |
+| `TopicDefaultsInjector`        | `sns.Topic`                      | SSL enforced.                                                                                                                 |
+| `AutoScalingGroupDefaultsInjector` | `autoscaling.AutoScalingGroup` | IMDSv2 required.                                                                                                              |
+| `FargateServiceDefaultsInjector` | `ecs.FargateService`           | Deployment circuit breaker with rollback.                                                                                     |
+| `Ec2ServiceDefaultsInjector`   | `ecs.Ec2Service`                 | Deployment circuit breaker with rollback.                                                                                     |
+| `FileSystemDefaultsInjector`   | `efs.FileSystem`                 | Encryption at rest.                                                                                                           |
 | `GitHubOidcRole`          | `iam.Role`                       | Role assumable by GitHub Actions via OIDC, scoped to a repo and optionally a branch or environment.                           |
 | `DnsValidatedCertificate` | `certificatemanager.Certificate` | Always DNS-validated against the supplied Route53 hosted zone.                                                                |
 | `PythonFunction`          | `lambda.Function`                | Bundles a `uv` project in Docker, hashes the source tree (no re-upload when nothing changed), ARM64 + Python 3.15 by default. |
 | `UvLayer`                 | `lambda.LayerVersion`            | Packages a `uv` project's dependencies under `/opt/python`, ARM64 + Python 3.15 by default.                                   |
 
-`layertwoDefaults()` returns all five injectors. They only fill props you leave unset, so passing your own value wins. `API.md` lists classes only; `layertwoDefaults()` is the TypeScript entry point. The other constructs enforce their listed behaviour even when you pass the same prop; all unlisted props pass straight through.
+`layertwoDefaults()` returns all ten injectors. They only fill props you leave unset, so passing your own value wins. `API.md` lists classes only; `layertwoDefaults()` is the TypeScript entry point. The other constructs enforce their listed behaviour even when you pass the same prop; all unlisted props pass straight through.
 
 Upgrading from `SecureBucket` / `SecureTable`? They are removed. Use the plain `s3.Bucket` / `dynamodb.Table` L2s with `layertwoDefaults()`. The old classes forced their security props; the injectors only fill unset props, so explicit values now win. For a public website bucket, pass `publicReadAccess: true` together with `blockPublicAccess: BlockPublicAccess.BLOCK_ACLS`.
 
-Two cases need care before you adopt this in an existing stack. Log groups without a retention keep two years by default; adopting this shortens them to 30 days and CloudWatch deletes older events, so set `retention` on groups you need to keep longer. Tables with provisioned secondary indexes (`addGlobalSecondaryIndex` with `readCapacity`/`writeCapacity`) need `billingMode: BillingMode.PROVISIONED`, because the default is on-demand.
+Two cases need care before you adopt this in an existing stack. Log groups without a retention keep two years by default; adopting this shortens them to 30 days and CloudWatch deletes older events, so set `retention` on groups you need to keep longer. Tables with provisioned secondary indexes (`addGlobalSecondaryIndex` with `readCapacity`/`writeCapacity`) need `billingMode: BillingMode.PROVISIONED`, because the default is on-demand. Existing unencrypted EFS file systems cannot be encrypted in place; they have to be replaced.
 
 ## Usage
 

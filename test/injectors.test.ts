@@ -1,5 +1,6 @@
 import { App, PropertyInjectors, RemovalPolicy, Stack } from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
+import { AutoScalingGroup } from "aws-cdk-lib/aws-autoscaling";
 import { Certificate } from "aws-cdk-lib/aws-certificatemanager";
 import {
   Distribution,
@@ -8,6 +9,17 @@ import {
 } from "aws-cdk-lib/aws-cloudfront";
 import { HttpOrigin } from "aws-cdk-lib/aws-cloudfront-origins";
 import { AttributeType, BillingMode, Table } from "aws-cdk-lib/aws-dynamodb";
+import { InstanceType, MachineImage, Vpc } from "aws-cdk-lib/aws-ec2";
+import {
+  AsgCapacityProvider,
+  Cluster,
+  ContainerImage,
+  Ec2Service,
+  Ec2TaskDefinition,
+  FargateService,
+  FargateTaskDefinition,
+} from "aws-cdk-lib/aws-ecs";
+import { FileSystem } from "aws-cdk-lib/aws-efs";
 import { Key, KeySpec, KeyUsage } from "aws-cdk-lib/aws-kms";
 import { LogGroup, RetentionDays } from "aws-cdk-lib/aws-logs";
 import {
@@ -15,16 +27,37 @@ import {
   Bucket,
   BucketAccessControl,
 } from "aws-cdk-lib/aws-s3";
+import { Topic } from "aws-cdk-lib/aws-sns";
 import {
+  AutoScalingGroupDefaultsInjector,
   BucketDefaultsInjector,
   DistributionDefaultsInjector,
+  Ec2ServiceDefaultsInjector,
+  FargateServiceDefaultsInjector,
+  FileSystemDefaultsInjector,
   KeyDefaultsInjector,
   LogGroupDefaultsInjector,
   TableDefaultsInjector,
+  TopicDefaultsInjector,
   layertwoDefaults,
 } from "../src";
 
 const partitionKey = { name: "pk", type: AttributeType.STRING };
+
+function ec2Cluster(stack: Stack): Cluster {
+  const vpc = new Vpc(stack, "Vpc");
+  const cluster = new Cluster(stack, "Cluster", { vpc });
+  const asg = new AutoScalingGroup(stack, "CapacityAsg", {
+    vpc,
+    instanceType: new InstanceType("t3.micro"),
+    machineImage: MachineImage.latestAmazonLinux2023(),
+    newInstancesProtectedFromScaleIn: true,
+  });
+  cluster.addAsgCapacityProvider(
+    new AsgCapacityProvider(stack, "Capacity", { autoScalingGroup: asg }),
+  );
+  return cluster;
+}
 
 const blockAll = {
   BlockPublicAcls: true,
@@ -156,6 +189,33 @@ describe("BucketDefaultsInjector", () => {
         ]),
       },
     });
+  });
+
+  it("enforces a TLS 1.2 minimum", () => {
+    const stack = new Stack();
+    PropertyInjectors.of(stack).add(new BucketDefaultsInjector());
+    new Bucket(stack, "Bucket");
+
+    Template.fromStack(stack).hasResourceProperties("AWS::S3::BucketPolicy", {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Effect: "Deny",
+            Condition: { NumericLessThan: { "s3:TlsVersion": 1.2 } },
+          }),
+        ]),
+      },
+    });
+  });
+
+  it("skips the TLS minimum when SSL enforcement is off", () => {
+    const stack = new Stack();
+    PropertyInjectors.of(stack).add(new BucketDefaultsInjector());
+    new Bucket(stack, "Bucket", { enforceSSL: false });
+
+    expect(
+      Template.fromStack(stack).findResources("AWS::S3::BucketPolicy"),
+    ).toEqual({});
   });
 });
 
@@ -412,6 +472,109 @@ describe("DistributionDefaultsInjector", () => {
   });
 });
 
+describe("TopicDefaultsInjector", () => {
+  it("enforces SSL", () => {
+    const stack = new Stack();
+    PropertyInjectors.of(stack).add(new TopicDefaultsInjector());
+    new Topic(stack, "Topic");
+
+    Template.fromStack(stack).hasResourceProperties("AWS::SNS::TopicPolicy", {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Effect: "Deny",
+            Condition: { Bool: { "aws:SecureTransport": "false" } },
+          }),
+        ]),
+      },
+    });
+  });
+
+  it("lets an explicit enforceSSL: false win", () => {
+    const stack = new Stack();
+    PropertyInjectors.of(stack).add(new TopicDefaultsInjector());
+    new Topic(stack, "Topic", { enforceSSL: false });
+
+    expect(
+      Template.fromStack(stack).findResources("AWS::SNS::TopicPolicy"),
+    ).toEqual({});
+  });
+});
+
+describe("AutoScalingGroupDefaultsInjector", () => {
+  it("requires IMDSv2", () => {
+    const stack = new Stack();
+    PropertyInjectors.of(stack).add(new AutoScalingGroupDefaultsInjector());
+    new AutoScalingGroup(stack, "Asg", {
+      vpc: new Vpc(stack, "Vpc"),
+      instanceType: new InstanceType("t3.micro"),
+      machineImage: MachineImage.latestAmazonLinux2023(),
+    });
+
+    Template.fromStack(stack).hasResourceProperties(
+      "AWS::AutoScaling::LaunchConfiguration",
+      { MetadataOptions: { HttpTokens: "required" } },
+    );
+  });
+});
+
+describe("FileSystemDefaultsInjector", () => {
+  it("encrypts the file system", () => {
+    const stack = new Stack();
+    PropertyInjectors.of(stack).add(new FileSystemDefaultsInjector());
+    new FileSystem(stack, "Fs", { vpc: new Vpc(stack, "Vpc") });
+
+    Template.fromStack(stack).hasResourceProperties("AWS::EFS::FileSystem", {
+      Encrypted: true,
+    });
+  });
+});
+
+describe("FargateServiceDefaultsInjector", () => {
+  it("rolls back failed deployments", () => {
+    const stack = new Stack();
+    PropertyInjectors.of(stack).add(new FargateServiceDefaultsInjector());
+    const cluster = new Cluster(stack, "Cluster", {
+      vpc: new Vpc(stack, "Vpc"),
+    });
+    const task = new FargateTaskDefinition(stack, "Task");
+    task.addContainer("app", { image: ContainerImage.fromRegistry("nginx") });
+    new FargateService(stack, "Service", {
+      cluster,
+      taskDefinition: task,
+    });
+
+    Template.fromStack(stack).hasResourceProperties("AWS::ECS::Service", {
+      DeploymentConfiguration: {
+        DeploymentCircuitBreaker: { Enable: true, Rollback: true },
+      },
+    });
+  });
+});
+
+describe("Ec2ServiceDefaultsInjector", () => {
+  it("rolls back failed deployments", () => {
+    const stack = new Stack();
+    PropertyInjectors.of(stack).add(new Ec2ServiceDefaultsInjector());
+    const cluster = ec2Cluster(stack);
+    const task = new Ec2TaskDefinition(stack, "Task");
+    task.addContainer("app", {
+      image: ContainerImage.fromRegistry("nginx"),
+      memoryLimitMiB: 256,
+    });
+    new Ec2Service(stack, "Service", {
+      cluster,
+      taskDefinition: task,
+    });
+
+    Template.fromStack(stack).hasResourceProperties("AWS::ECS::Service", {
+      DeploymentConfiguration: {
+        DeploymentCircuitBreaker: { Enable: true, Rollback: true },
+      },
+    });
+  });
+});
+
 describe("layertwoDefaults", () => {
   it("registers at the App level for every stack", () => {
     const app = new App({ propertyInjectors: layertwoDefaults() });
@@ -439,6 +602,11 @@ describe("layertwoDefaults", () => {
       LogGroup.PROPERTY_INJECTION_ID,
       Key.PROPERTY_INJECTION_ID,
       Distribution.PROPERTY_INJECTION_ID,
+      Topic.PROPERTY_INJECTION_ID,
+      AutoScalingGroup.PROPERTY_INJECTION_ID,
+      FargateService.PROPERTY_INJECTION_ID,
+      Ec2Service.PROPERTY_INJECTION_ID,
+      FileSystem.PROPERTY_INJECTION_ID,
     ]);
   });
 });

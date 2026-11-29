@@ -4793,6 +4793,77 @@ must belong to the Python family.
 
 ## Classes <a name="Classes" id="Classes"></a>
 
+### AutoScalingGroupDefaultsInjector <a name="AutoScalingGroupDefaultsInjector" id="@layertwo/cdk-constructs.AutoScalingGroupDefaultsInjector"></a>
+
+- *Implements:* aws-cdk-lib.IPropertyInjector
+
+Auto Scaling group instance metadata: IMDSv2 required.
+
+Explicit props win.
+
+#### Initializers <a name="Initializers" id="@layertwo/cdk-constructs.AutoScalingGroupDefaultsInjector.Initializer"></a>
+
+```typescript
+import { AutoScalingGroupDefaultsInjector } from '@layertwo/cdk-constructs'
+
+new AutoScalingGroupDefaultsInjector()
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.AutoScalingGroupDefaultsInjector.inject">inject</a></code> | The injector to be applied to the constructor properties of the Construct. |
+
+---
+
+##### `inject` <a name="inject" id="@layertwo/cdk-constructs.AutoScalingGroupDefaultsInjector.inject"></a>
+
+```typescript
+public inject(originalProps: any, _context: InjectionContext): any
+```
+
+The injector to be applied to the constructor properties of the Construct.
+
+###### `originalProps`<sup>Required</sup> <a name="originalProps" id="@layertwo/cdk-constructs.AutoScalingGroupDefaultsInjector.inject.parameter.originalProps"></a>
+
+- *Type:* any
+
+---
+
+###### `_context`<sup>Required</sup> <a name="_context" id="@layertwo/cdk-constructs.AutoScalingGroupDefaultsInjector.inject.parameter._context"></a>
+
+- *Type:* aws-cdk-lib.InjectionContext
+
+---
+
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.AutoScalingGroupDefaultsInjector.property.constructUniqueId">constructUniqueId</a></code> | <code>string</code> | The unique Id of the Construct class. |
+
+---
+
+##### `constructUniqueId`<sup>Required</sup> <a name="constructUniqueId" id="@layertwo/cdk-constructs.AutoScalingGroupDefaultsInjector.property.constructUniqueId"></a>
+
+```typescript
+public readonly constructUniqueId: string;
+```
+
+- *Type:* string
+
+The unique Id of the Construct class.
+
+---
+
+
 ### BucketDefaultsInjector <a name="BucketDefaultsInjector" id="@layertwo/cdk-constructs.BucketDefaultsInjector"></a>
 
 - *Implements:* aws-cdk-lib.IPropertyInjector
@@ -4923,6 +4994,219 @@ The injector to be applied to the constructor properties of the Construct.
 ---
 
 ##### `constructUniqueId`<sup>Required</sup> <a name="constructUniqueId" id="@layertwo/cdk-constructs.DistributionDefaultsInjector.property.constructUniqueId"></a>
+
+```typescript
+public readonly constructUniqueId: string;
+```
+
+- *Type:* string
+
+The unique Id of the Construct class.
+
+---
+
+
+### Ec2ServiceDefaultsInjector <a name="Ec2ServiceDefaultsInjector" id="@layertwo/cdk-constructs.Ec2ServiceDefaultsInjector"></a>
+
+- *Implements:* aws-cdk-lib.IPropertyInjector
+
+ECS EC2 service deployment rollback.
+
+Explicit props win.
+
+#### Initializers <a name="Initializers" id="@layertwo/cdk-constructs.Ec2ServiceDefaultsInjector.Initializer"></a>
+
+```typescript
+import { Ec2ServiceDefaultsInjector } from '@layertwo/cdk-constructs'
+
+new Ec2ServiceDefaultsInjector()
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.Ec2ServiceDefaultsInjector.inject">inject</a></code> | The injector to be applied to the constructor properties of the Construct. |
+
+---
+
+##### `inject` <a name="inject" id="@layertwo/cdk-constructs.Ec2ServiceDefaultsInjector.inject"></a>
+
+```typescript
+public inject(originalProps: any, _context: InjectionContext): any
+```
+
+The injector to be applied to the constructor properties of the Construct.
+
+###### `originalProps`<sup>Required</sup> <a name="originalProps" id="@layertwo/cdk-constructs.Ec2ServiceDefaultsInjector.inject.parameter.originalProps"></a>
+
+- *Type:* any
+
+---
+
+###### `_context`<sup>Required</sup> <a name="_context" id="@layertwo/cdk-constructs.Ec2ServiceDefaultsInjector.inject.parameter._context"></a>
+
+- *Type:* aws-cdk-lib.InjectionContext
+
+---
+
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.Ec2ServiceDefaultsInjector.property.constructUniqueId">constructUniqueId</a></code> | <code>string</code> | The unique Id of the Construct class. |
+
+---
+
+##### `constructUniqueId`<sup>Required</sup> <a name="constructUniqueId" id="@layertwo/cdk-constructs.Ec2ServiceDefaultsInjector.property.constructUniqueId"></a>
+
+```typescript
+public readonly constructUniqueId: string;
+```
+
+- *Type:* string
+
+The unique Id of the Construct class.
+
+---
+
+
+### FargateServiceDefaultsInjector <a name="FargateServiceDefaultsInjector" id="@layertwo/cdk-constructs.FargateServiceDefaultsInjector"></a>
+
+- *Implements:* aws-cdk-lib.IPropertyInjector
+
+ECS Fargate service deployment rollback.
+
+Explicit props win.
+
+#### Initializers <a name="Initializers" id="@layertwo/cdk-constructs.FargateServiceDefaultsInjector.Initializer"></a>
+
+```typescript
+import { FargateServiceDefaultsInjector } from '@layertwo/cdk-constructs'
+
+new FargateServiceDefaultsInjector()
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.FargateServiceDefaultsInjector.inject">inject</a></code> | The injector to be applied to the constructor properties of the Construct. |
+
+---
+
+##### `inject` <a name="inject" id="@layertwo/cdk-constructs.FargateServiceDefaultsInjector.inject"></a>
+
+```typescript
+public inject(originalProps: any, _context: InjectionContext): any
+```
+
+The injector to be applied to the constructor properties of the Construct.
+
+###### `originalProps`<sup>Required</sup> <a name="originalProps" id="@layertwo/cdk-constructs.FargateServiceDefaultsInjector.inject.parameter.originalProps"></a>
+
+- *Type:* any
+
+---
+
+###### `_context`<sup>Required</sup> <a name="_context" id="@layertwo/cdk-constructs.FargateServiceDefaultsInjector.inject.parameter._context"></a>
+
+- *Type:* aws-cdk-lib.InjectionContext
+
+---
+
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.FargateServiceDefaultsInjector.property.constructUniqueId">constructUniqueId</a></code> | <code>string</code> | The unique Id of the Construct class. |
+
+---
+
+##### `constructUniqueId`<sup>Required</sup> <a name="constructUniqueId" id="@layertwo/cdk-constructs.FargateServiceDefaultsInjector.property.constructUniqueId"></a>
+
+```typescript
+public readonly constructUniqueId: string;
+```
+
+- *Type:* string
+
+The unique Id of the Construct class.
+
+---
+
+
+### FileSystemDefaultsInjector <a name="FileSystemDefaultsInjector" id="@layertwo/cdk-constructs.FileSystemDefaultsInjector"></a>
+
+- *Implements:* aws-cdk-lib.IPropertyInjector
+
+EFS file system encryption.
+
+Explicit props win.
+
+#### Initializers <a name="Initializers" id="@layertwo/cdk-constructs.FileSystemDefaultsInjector.Initializer"></a>
+
+```typescript
+import { FileSystemDefaultsInjector } from '@layertwo/cdk-constructs'
+
+new FileSystemDefaultsInjector()
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.FileSystemDefaultsInjector.inject">inject</a></code> | The injector to be applied to the constructor properties of the Construct. |
+
+---
+
+##### `inject` <a name="inject" id="@layertwo/cdk-constructs.FileSystemDefaultsInjector.inject"></a>
+
+```typescript
+public inject(originalProps: any, _context: InjectionContext): any
+```
+
+The injector to be applied to the constructor properties of the Construct.
+
+###### `originalProps`<sup>Required</sup> <a name="originalProps" id="@layertwo/cdk-constructs.FileSystemDefaultsInjector.inject.parameter.originalProps"></a>
+
+- *Type:* any
+
+---
+
+###### `_context`<sup>Required</sup> <a name="_context" id="@layertwo/cdk-constructs.FileSystemDefaultsInjector.inject.parameter._context"></a>
+
+- *Type:* aws-cdk-lib.InjectionContext
+
+---
+
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.FileSystemDefaultsInjector.property.constructUniqueId">constructUniqueId</a></code> | <code>string</code> | The unique Id of the Construct class. |
+
+---
+
+##### `constructUniqueId`<sup>Required</sup> <a name="constructUniqueId" id="@layertwo/cdk-constructs.FileSystemDefaultsInjector.property.constructUniqueId"></a>
 
 ```typescript
 public readonly constructUniqueId: string;
@@ -5136,6 +5420,77 @@ The injector to be applied to the constructor properties of the Construct.
 ---
 
 ##### `constructUniqueId`<sup>Required</sup> <a name="constructUniqueId" id="@layertwo/cdk-constructs.TableDefaultsInjector.property.constructUniqueId"></a>
+
+```typescript
+public readonly constructUniqueId: string;
+```
+
+- *Type:* string
+
+The unique Id of the Construct class.
+
+---
+
+
+### TopicDefaultsInjector <a name="TopicDefaultsInjector" id="@layertwo/cdk-constructs.TopicDefaultsInjector"></a>
+
+- *Implements:* aws-cdk-lib.IPropertyInjector
+
+SNS topic SSL enforcement.
+
+Explicit props win.
+
+#### Initializers <a name="Initializers" id="@layertwo/cdk-constructs.TopicDefaultsInjector.Initializer"></a>
+
+```typescript
+import { TopicDefaultsInjector } from '@layertwo/cdk-constructs'
+
+new TopicDefaultsInjector()
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.TopicDefaultsInjector.inject">inject</a></code> | The injector to be applied to the constructor properties of the Construct. |
+
+---
+
+##### `inject` <a name="inject" id="@layertwo/cdk-constructs.TopicDefaultsInjector.inject"></a>
+
+```typescript
+public inject(originalProps: any, _context: InjectionContext): any
+```
+
+The injector to be applied to the constructor properties of the Construct.
+
+###### `originalProps`<sup>Required</sup> <a name="originalProps" id="@layertwo/cdk-constructs.TopicDefaultsInjector.inject.parameter.originalProps"></a>
+
+- *Type:* any
+
+---
+
+###### `_context`<sup>Required</sup> <a name="_context" id="@layertwo/cdk-constructs.TopicDefaultsInjector.inject.parameter._context"></a>
+
+- *Type:* aws-cdk-lib.InjectionContext
+
+---
+
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.TopicDefaultsInjector.property.constructUniqueId">constructUniqueId</a></code> | <code>string</code> | The unique Id of the Construct class. |
+
+---
+
+##### `constructUniqueId`<sup>Required</sup> <a name="constructUniqueId" id="@layertwo/cdk-constructs.TopicDefaultsInjector.property.constructUniqueId"></a>
 
 ```typescript
 public readonly constructUniqueId: string;
