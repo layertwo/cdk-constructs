@@ -3,12 +3,15 @@ import {
   IPropertyInjector,
   RemovalPolicy,
 } from "aws-cdk-lib";
+import { AutoScalingGroup } from "aws-cdk-lib/aws-autoscaling";
 import {
   Distribution,
   PriceClass,
   SecurityPolicyProtocol,
 } from "aws-cdk-lib/aws-cloudfront";
 import { BillingMode, Table } from "aws-cdk-lib/aws-dynamodb";
+import { Ec2Service, FargateService } from "aws-cdk-lib/aws-ecs";
+import { FileSystem } from "aws-cdk-lib/aws-efs";
 import { Key, KeySpec } from "aws-cdk-lib/aws-kms";
 import { LogGroup, RetentionDays } from "aws-cdk-lib/aws-logs";
 import {
@@ -17,6 +20,7 @@ import {
   BucketAccessControl,
   BucketEncryption,
 } from "aws-cdk-lib/aws-s3";
+import { Topic } from "aws-cdk-lib/aws-sns";
 
 /**
  * Secure S3 bucket defaults. Explicit props win.
@@ -28,6 +32,9 @@ export class BucketDefaultsInjector implements IPropertyInjector {
     const props = { ...originalProps };
 
     props.enforceSSL ??= true;
+    if (props.enforceSSL) {
+      props.minimumTLSVersion ??= 1.2;
+    }
     props.versioned ??= true;
     if (props.encryption === undefined && props.encryptionKey === undefined) {
       props.encryption = BucketEncryption.S3_MANAGED;
@@ -129,8 +136,86 @@ export class DistributionDefaultsInjector implements IPropertyInjector {
 }
 
 /**
+ * SNS topic SSL enforcement. Explicit props win.
+ */
+export class TopicDefaultsInjector implements IPropertyInjector {
+  public readonly constructUniqueId: string = Topic.PROPERTY_INJECTION_ID;
+
+  public inject(originalProps: any, _context: InjectionContext): any {
+    const props = { ...originalProps };
+
+    props.enforceSSL ??= true;
+
+    return props;
+  }
+}
+
+/**
+ * Auto Scaling group instance metadata: IMDSv2 required. Explicit props win.
+ */
+export class AutoScalingGroupDefaultsInjector implements IPropertyInjector {
+  public readonly constructUniqueId: string =
+    AutoScalingGroup.PROPERTY_INJECTION_ID;
+
+  public inject(originalProps: any, _context: InjectionContext): any {
+    const props = { ...originalProps };
+
+    props.requireImdsv2 ??= true;
+
+    return props;
+  }
+}
+
+/**
+ * EFS file system encryption. Explicit props win.
+ */
+export class FileSystemDefaultsInjector implements IPropertyInjector {
+  public readonly constructUniqueId: string = FileSystem.PROPERTY_INJECTION_ID;
+
+  public inject(originalProps: any, _context: InjectionContext): any {
+    const props = { ...originalProps };
+
+    props.encrypted ??= true;
+
+    return props;
+  }
+}
+
+/**
+ * ECS Fargate service deployment rollback. Explicit props win.
+ */
+export class FargateServiceDefaultsInjector implements IPropertyInjector {
+  public readonly constructUniqueId: string =
+    FargateService.PROPERTY_INJECTION_ID;
+
+  public inject(originalProps: any, _context: InjectionContext): any {
+    const props = { ...originalProps };
+
+    props.circuitBreaker ??= { rollback: true };
+
+    return props;
+  }
+}
+
+/**
+ * ECS EC2 service deployment rollback. Explicit props win.
+ */
+export class Ec2ServiceDefaultsInjector implements IPropertyInjector {
+  public readonly constructUniqueId: string = Ec2Service.PROPERTY_INJECTION_ID;
+
+  public inject(originalProps: any, _context: InjectionContext): any {
+    const props = { ...originalProps };
+
+    props.circuitBreaker ??= { rollback: true };
+
+    return props;
+  }
+}
+
+/**
  * Returns this library's baseline injectors: bucket, table, log group, key,
- * distribution. One injector per class, so nothing is silently replaced.
+ * distribution, topic, auto scaling group, Fargate service, EC2 service and
+ * file system. One injector per class, so nothing is silently replaced.
  */
 export function layertwoDefaults(): IPropertyInjector[] {
   return [
@@ -139,5 +224,10 @@ export function layertwoDefaults(): IPropertyInjector[] {
     new LogGroupDefaultsInjector(),
     new KeyDefaultsInjector(),
     new DistributionDefaultsInjector(),
+    new TopicDefaultsInjector(),
+    new AutoScalingGroupDefaultsInjector(),
+    new FargateServiceDefaultsInjector(),
+    new Ec2ServiceDefaultsInjector(),
+    new FileSystemDefaultsInjector(),
   ];
 }
