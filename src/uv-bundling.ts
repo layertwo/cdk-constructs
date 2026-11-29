@@ -177,10 +177,9 @@ export class UvBundling {
             ...before,
             `tar -C ${inputDir} -cf - ${excludes} . | tar -C ${outputDir} -xf -`,
             `cd ${outputDir}`,
-            "uv sync --no-dev --frozen --no-editable --link-mode=copy",
             "uv export --no-dev --frozen --no-editable --format requirements-txt > /tmp/requirements.txt",
-            "uv pip install -r /tmp/requirements.txt --target . --reinstall --compile-bytecode --link-mode=copy",
-            `rm -rf ${outputDir}/.venv ${outputDir}/uv.lock`,
+            "uv pip install -r /tmp/requirements.txt --target . --compile-bytecode --link-mode=copy",
+            `rm -rf ${outputDir}/uv.lock`,
             ...after,
           ]
         : [
@@ -189,9 +188,8 @@ export class UvBundling {
             `mkdir -p ${projectDir} ${outputDir}/${this.targetDir}`,
             `tar -C ${inputDir} -cf - ${excludes} . | tar -C ${projectDir} -xf -`,
             `cd ${projectDir}`,
-            "uv sync --no-dev --frozen --no-editable --link-mode=copy",
             "uv export --no-dev --frozen --no-editable --no-emit-project --format requirements-txt > /tmp/requirements.txt",
-            `uv pip install -r /tmp/requirements.txt --target ${outputDir}/${this.targetDir} --reinstall --compile-bytecode --link-mode=copy`,
+            `uv pip install -r /tmp/requirements.txt --target ${outputDir}/${this.targetDir} --compile-bytecode --link-mode=copy`,
             `cd ${outputDir}`,
             ...after,
           ];

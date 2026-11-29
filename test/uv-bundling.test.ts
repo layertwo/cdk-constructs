@@ -57,9 +57,9 @@ describe("UvBundling", () => {
     expect(DEFAULT_HASH_EXCLUDES).toContain("**/node_modules/**");
   });
 
-  it("removes the uv install lock with the virtualenv", () => {
+  it("removes the uv install lock from the bundle", () => {
     expect(new UvBundling({}).command[2]).toContain(
-      "rm -rf /asset-output/.venv /asset-output/uv.lock",
+      "rm -rf /asset-output/uv.lock",
     );
   });
 
@@ -97,7 +97,7 @@ describe("UvBundling", () => {
     expect(cached.image.toJSON()).toBe(base.image.toJSON());
   });
 
-  it("copies source with excludes, then installs with uv, then drops .venv", () => {
+  it("copies source with excludes, then installs with uv once", () => {
     const bundling = new UvBundling({
       assetExcludes: ["tests/", ".git/"],
       commandHooks: {
@@ -115,14 +115,15 @@ describe("UvBundling", () => {
       script.indexOf("tar"),
     );
     expect(script.indexOf("echo done")).toBeGreaterThan(
-      script.indexOf(".venv"),
+      script.indexOf("uv pip install"),
     );
-    expect(script).toContain("uv sync --no-dev --frozen");
     expect(script).toContain("uv export --no-dev --frozen");
     expect(script).toContain(
       "uv pip install -r /tmp/requirements.txt --target .",
     );
-    expect(script).toContain("rm -rf /asset-output/.venv");
+    expect(script).not.toContain("uv sync");
+    expect(script).not.toContain("--reinstall");
+    expect(script).toContain("rm -rf /asset-output/uv.lock");
   });
 
   it("installs into a subdirectory and ships only that directory", () => {
@@ -131,6 +132,8 @@ describe("UvBundling", () => {
     expect(script).toContain("--target /asset-output/python");
     expect(script).toContain("--no-emit-project");
     expect(script).not.toContain("--target .");
+    expect(script).not.toContain("uv sync");
+    expect(script).not.toContain("--reinstall");
   });
 
   it("hands afterBundling the directory the bundle is installed into", () => {
