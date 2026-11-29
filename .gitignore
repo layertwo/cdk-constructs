@@ -50,6 +50,7 @@ junit.xml
 .jsii
 tsconfig.json
 !/API.md
+/docs/
 !/.github/workflows/bundling.yml
 .DS_Store
 !/.projenrc.ts
