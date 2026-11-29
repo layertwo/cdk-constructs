@@ -18,6 +18,7 @@ const project = new awscdk.AwsCdkConstructLibrary({
   packageName: "@layertwo/cdk-constructs",
   npmAccess: javascript.NpmAccess.PUBLIC,
   npmRegistryUrl: "https://registry.npmjs.org",
+  npmTrustedPublishing: true,
 });
 
 const armBundling = project.github?.addWorkflow("arm-bundling");
