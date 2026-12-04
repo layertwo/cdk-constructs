@@ -2,7 +2,14 @@ import {
   InjectionContext,
   IPropertyInjector,
   RemovalPolicy,
+  Token,
 } from "aws-cdk-lib";
+import {
+  DomainName,
+  EndpointAccessMode,
+  EndpointType,
+  SecurityPolicy,
+} from "aws-cdk-lib/aws-apigateway";
 import { AutoScalingGroup } from "aws-cdk-lib/aws-autoscaling";
 import {
   Distribution,
@@ -12,6 +19,13 @@ import {
 import { BillingMode, Table } from "aws-cdk-lib/aws-dynamodb";
 import { Ec2Service, FargateService } from "aws-cdk-lib/aws-ecs";
 import { FileSystem } from "aws-cdk-lib/aws-efs";
+import {
+  ApplicationListener,
+  ApplicationProtocol,
+  NetworkListener,
+  Protocol,
+  SslPolicy,
+} from "aws-cdk-lib/aws-elasticloadbalancingv2";
 import { Key, KeySpec } from "aws-cdk-lib/aws-kms";
 import { LogGroup, RetentionDays } from "aws-cdk-lib/aws-logs";
 import {
@@ -213,9 +227,88 @@ export class Ec2ServiceDefaultsInjector implements IPropertyInjector {
 }
 
 /**
+ * ALB HTTPS listener hybrid post-quantum TLS defaults. Explicit props win.
+ */
+export class ApplicationListenerDefaultsInjector implements IPropertyInjector {
+  public readonly constructUniqueId: string =
+    ApplicationListener.PROPERTY_INJECTION_ID;
+
+  public inject(originalProps: any, _context: InjectionContext): any {
+    const props = { ...originalProps };
+
+    if (
+      props.protocol === ApplicationProtocol.HTTPS ||
+      (props.protocol === undefined &&
+        (props.port === 443 || props.port === 8443))
+    ) {
+      props.sslPolicy ??= SslPolicy.TLS13_12_RES_PQ;
+    }
+
+    return props;
+  }
+}
+
+/**
+ * NLB TLS listener hybrid post-quantum TLS defaults. Explicit props win.
+ */
+export class NetworkListenerDefaultsInjector implements IPropertyInjector {
+  public readonly constructUniqueId: string =
+    NetworkListener.PROPERTY_INJECTION_ID;
+
+  public inject(originalProps: any, _context: InjectionContext): any {
+    const props = { ...originalProps };
+    const protocol =
+      props.protocol ??
+      (props.certificates?.length ? Protocol.TLS : Protocol.TCP);
+
+    if (protocol === Protocol.TLS) {
+      props.sslPolicy ??= SslPolicy.TLS13_12_RES_PQ;
+    }
+
+    return props;
+  }
+}
+
+/**
+ * REST API domain TLS defaults: regional hybrid PQ and edge PFS. Explicit props win.
+ * Known enhanced policies default to BASIC access mode. mTLS domains are unchanged.
+ */
+export class ApiGatewayDomainNameDefaultsInjector implements IPropertyInjector {
+  public readonly constructUniqueId: string = DomainName.PROPERTY_INJECTION_ID;
+
+  public inject(originalProps: any, _context: InjectionContext): any {
+    const props = { ...originalProps };
+
+    if (props.mtls !== undefined) {
+      return props;
+    }
+
+    if (props.securityPolicy === undefined) {
+      const endpointType = props.endpointType ?? EndpointType.REGIONAL;
+      if (endpointType === EndpointType.REGIONAL) {
+        props.securityPolicy = SecurityPolicy.TLS13_1_2_PFS_PQ_2025_09;
+      } else if (endpointType === EndpointType.EDGE) {
+        props.securityPolicy = SecurityPolicy.TLS12_PFS_2025_EDGE;
+      }
+    }
+
+    if (
+      !Token.isUnresolved(props.securityPolicy) &&
+      props.securityPolicy?.startsWith("SecurityPolicy_")
+    ) {
+      // BASIC enables the policy without changing routing/SNI admission rules.
+      props.endpointAccessMode ??= EndpointAccessMode.BASIC;
+    }
+
+    return props;
+  }
+}
+
+/**
  * Returns this library's baseline injectors: bucket, table, log group, key,
- * distribution, topic, auto scaling group, Fargate service, EC2 service and
- * file system. One injector per class, so nothing is silently replaced.
+ * distribution, topic, auto scaling group, Fargate service, EC2 service,
+ * file system, application listener, network listener and REST API domain.
+ * One injector per class, so nothing is silently replaced.
  */
 export function layertwoDefaults(): IPropertyInjector[] {
   return [
@@ -229,5 +322,8 @@ export function layertwoDefaults(): IPropertyInjector[] {
     new FargateServiceDefaultsInjector(),
     new Ec2ServiceDefaultsInjector(),
     new FileSystemDefaultsInjector(),
+    new ApplicationListenerDefaultsInjector(),
+    new NetworkListenerDefaultsInjector(),
+    new ApiGatewayDomainNameDefaultsInjector(),
   ];
 }
