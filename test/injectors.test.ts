@@ -1,5 +1,19 @@
-import { App, PropertyInjectors, RemovalPolicy, Stack } from "aws-cdk-lib";
+import {
+  App,
+  CfnParameter,
+  PropertyInjectors,
+  RemovalPolicy,
+  Stack,
+} from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
+import {
+  DomainName,
+  EndpointAccessMode,
+  EndpointType,
+  MockIntegration,
+  RestApi,
+  SecurityPolicy,
+} from "aws-cdk-lib/aws-apigateway";
 import { AutoScalingGroup } from "aws-cdk-lib/aws-autoscaling";
 import { Certificate } from "aws-cdk-lib/aws-certificatemanager";
 import {
@@ -19,7 +33,23 @@ import {
   FargateService,
   FargateTaskDefinition,
 } from "aws-cdk-lib/aws-ecs";
+import { ApplicationLoadBalancedFargateService } from "aws-cdk-lib/aws-ecs-patterns";
 import { FileSystem } from "aws-cdk-lib/aws-efs";
+import {
+  ApplicationListener,
+  ApplicationListenerProps,
+  ApplicationLoadBalancer,
+  ApplicationProtocol,
+  ListenerAction,
+  NetworkListener,
+  NetworkListenerAction,
+  NetworkListenerProps,
+  NetworkLoadBalancer,
+  NetworkTargetGroup,
+  Protocol,
+  SslPolicy,
+  TargetType,
+} from "aws-cdk-lib/aws-elasticloadbalancingv2";
 import { Key, KeySpec, KeyUsage } from "aws-cdk-lib/aws-kms";
 import { LogGroup, RetentionDays } from "aws-cdk-lib/aws-logs";
 import {
@@ -575,6 +605,608 @@ describe("Ec2ServiceDefaultsInjector", () => {
   });
 });
 
+describe("ApplicationListenerDefaultsInjector", () => {
+  it("covers ECS-pattern listeners even with CDK's PQ feature flag enabled", () => {
+    const app = new App({
+      context: {
+        "@aws-cdk/aws-elasticloadbalancingv2:usePostQuantumTlsPolicy": true,
+      },
+      propertyInjectors: layertwoDefaults(),
+    });
+    const stack = new Stack(app, "Stack");
+    new ApplicationLoadBalancedFargateService(stack, "Service", {
+      vpc: new Vpc(stack, "Vpc"),
+      certificate: new Certificate(stack, "Cert", {
+        domainName: "example.com",
+      }),
+      taskImageOptions: { image: ContainerImage.fromRegistry("nginx") },
+    });
+
+    Template.fromStack(stack).hasResourceProperties(
+      "AWS::ElasticLoadBalancingV2::Listener",
+      {
+        Protocol: "HTTPS",
+        SslPolicy: "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09",
+      },
+    );
+  });
+
+  it.each([
+    { protocol: ApplicationProtocol.HTTPS },
+    { port: 443 },
+    { port: 8443 },
+    { protocol: ApplicationProtocol.HTTPS, port: 9443 },
+  ])("defaults HTTPS listeners to restricted PQ: %j", (options) => {
+    const app = new App({ propertyInjectors: layertwoDefaults() });
+    const stack = new Stack(app, "Stack");
+    const lb = new ApplicationLoadBalancer(stack, "LB", {
+      vpc: new Vpc(stack, "Vpc"),
+    });
+    lb.addListener("Listener", {
+      ...options,
+      certificates: [
+        new Certificate(stack, "Cert", { domainName: "example.com" }),
+      ],
+      defaultAction: ListenerAction.fixedResponse(200),
+    });
+
+    Template.fromStack(stack).hasResourceProperties(
+      "AWS::ElasticLoadBalancingV2::Listener",
+      {
+        Protocol: "HTTPS",
+        SslPolicy: "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09",
+      },
+    );
+  });
+
+  it.each([
+    { port: 80 },
+    { protocol: ApplicationProtocol.HTTP, port: 443 },
+    { port: 8080, certificates: [] },
+  ])("leaves HTTP listeners alone: %j", (options) => {
+    const stack = new Stack(
+      new App({ propertyInjectors: layertwoDefaults() }),
+      "Stack",
+    );
+    new ApplicationLoadBalancer(stack, "LB", {
+      vpc: new Vpc(stack, "Vpc"),
+    }).addListener("Listener", {
+      ...options,
+      defaultAction: ListenerAction.fixedResponse(200),
+    });
+
+    Template.fromStack(stack).hasResourceProperties(
+      "AWS::ElasticLoadBalancingV2::Listener",
+      {
+        Protocol: "HTTP",
+        SslPolicy: Match.absent(),
+      },
+    );
+  });
+
+  it.each([false, true])(
+    "preserves an explicit policy (token: %s)",
+    (token) => {
+      const stack = new Stack(
+        new App({ propertyInjectors: layertwoDefaults() }),
+        "Stack",
+      );
+      const policy = token
+        ? (new CfnParameter(stack, "Policy").valueAsString as SslPolicy)
+        : SslPolicy.TLS13_13;
+      new ApplicationLoadBalancer(stack, "LB", {
+        vpc: new Vpc(stack, "Vpc"),
+      }).addListener("Listener", {
+        protocol: ApplicationProtocol.HTTPS,
+        sslPolicy: policy,
+        certificates: [
+          new Certificate(stack, "Cert", { domainName: "example.com" }),
+        ],
+        defaultAction: ListenerAction.fixedResponse(200),
+      });
+
+      Template.fromStack(stack).hasResourceProperties(
+        "AWS::ElasticLoadBalancingV2::Listener",
+        {
+          SslPolicy: token
+            ? { Ref: "Policy" }
+            : "ELBSecurityPolicy-TLS13-1-3-2021-06",
+        },
+      );
+    },
+  );
+});
+
+describe("NetworkListenerDefaultsInjector", () => {
+  it.each([undefined, Protocol.TLS])(
+    "defaults TLS listeners to restricted PQ: %s",
+    (protocol) => {
+      const stack = new Stack(
+        new App({
+          context: {
+            "@aws-cdk/aws-elasticloadbalancingv2:usePostQuantumTlsPolicy": true,
+          },
+          propertyInjectors: layertwoDefaults(),
+        }),
+        "Stack",
+      );
+      const vpc = new Vpc(stack, "Vpc");
+      new NetworkLoadBalancer(stack, "LB", { vpc }).addListener("Listener", {
+        port: 443,
+        protocol,
+        certificates: [
+          new Certificate(stack, "Cert", { domainName: "example.com" }),
+        ],
+        defaultAction: NetworkListenerAction.forward([
+          new NetworkTargetGroup(stack, "Target", {
+            vpc,
+            port: 80,
+            targetType: TargetType.IP,
+          }),
+        ]),
+      });
+
+      Template.fromStack(stack).hasResourceProperties(
+        "AWS::ElasticLoadBalancingV2::Listener",
+        {
+          Protocol: "TLS",
+          SslPolicy: "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09",
+        },
+      );
+    },
+  );
+
+  it.each([undefined, Protocol.TCP, Protocol.UDP, Protocol.TCP_UDP])(
+    "leaves non-TLS listeners alone: %s",
+    (protocol) => {
+      const stack = new Stack(
+        new App({ propertyInjectors: layertwoDefaults() }),
+        "Stack",
+      );
+      const vpc = new Vpc(stack, "Vpc");
+      new NetworkLoadBalancer(stack, "LB", { vpc }).addListener("Listener", {
+        port: 443,
+        protocol,
+        certificates: [],
+        defaultAction: NetworkListenerAction.forward([
+          new NetworkTargetGroup(stack, "Target", {
+            vpc,
+            port: 80,
+            protocol: protocol ?? Protocol.TCP,
+            targetType: TargetType.IP,
+          }),
+        ]),
+      });
+
+      Template.fromStack(stack).hasResourceProperties(
+        "AWS::ElasticLoadBalancingV2::Listener",
+        {
+          Protocol: protocol ?? "TCP",
+          SslPolicy: Match.absent(),
+        },
+      );
+    },
+  );
+
+  it.each([false, true])(
+    "preserves an explicit policy (token: %s)",
+    (token) => {
+      const stack = new Stack(
+        new App({ propertyInjectors: layertwoDefaults() }),
+        "Stack",
+      );
+      const vpc = new Vpc(stack, "Vpc");
+      const policy = token
+        ? (new CfnParameter(stack, "Policy").valueAsString as SslPolicy)
+        : SslPolicy.TLS13_13;
+      new NetworkLoadBalancer(stack, "LB", { vpc }).addListener("Listener", {
+        port: 443,
+        sslPolicy: policy,
+        certificates: [
+          new Certificate(stack, "Cert", { domainName: "example.com" }),
+        ],
+        defaultAction: NetworkListenerAction.forward([
+          new NetworkTargetGroup(stack, "Target", {
+            vpc,
+            port: 80,
+            targetType: TargetType.IP,
+          }),
+        ]),
+      });
+
+      Template.fromStack(stack).hasResourceProperties(
+        "AWS::ElasticLoadBalancingV2::Listener",
+        {
+          SslPolicy: token
+            ? { Ref: "Policy" }
+            : "ELBSecurityPolicy-TLS13-1-3-2021-06",
+        },
+      );
+    },
+  );
+});
+
+describe("listener injector inputs", () => {
+  it.each([
+    [
+      ApplicationListener.PROPERTY_INJECTION_ID,
+      {
+        protocol: ApplicationProtocol.HTTPS,
+        certificates: [],
+        sslPolicy: undefined,
+      },
+    ],
+    [
+      NetworkListener.PROPERTY_INJECTION_ID,
+      { protocol: Protocol.TLS, sslPolicy: undefined },
+    ],
+  ])("copies props without changing the caller's object: %s", (id, props) => {
+    const injector = layertwoDefaults().find((i) => i.constructUniqueId === id);
+    expect(injector).toBeDefined();
+    const original = { ...props };
+    const injected = injector!.inject(props, {
+      scope: new Stack(),
+      id: "Listener",
+    });
+    expect(injected).not.toBe(props);
+    expect(injected.sslPolicy).toBe(
+      "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09",
+    );
+    expect(props).toEqual(original);
+  });
+
+  it("does not infer HTTPS from a certificate without a port or protocol", () => {
+    const stack = new Stack();
+    const injector = layertwoDefaults().find(
+      (i) => i.constructUniqueId === ApplicationListener.PROPERTY_INJECTION_ID,
+    );
+    expect(injector).toBeDefined();
+    const props: Partial<ApplicationListenerProps> = {
+      certificates: [
+        new Certificate(stack, "Cert", { domainName: "example.com" }),
+      ],
+    };
+    expect(
+      injector!.inject(props, { scope: stack, id: "Listener" }).sslPolicy,
+    ).toBeUndefined();
+  });
+
+  it("does not infer TLS from port 443 without certificates", () => {
+    const injector = layertwoDefaults().find(
+      (i) => i.constructUniqueId === NetworkListener.PROPERTY_INJECTION_ID,
+    );
+    expect(injector).toBeDefined();
+    const props: Partial<NetworkListenerProps> = { port: 443 };
+    expect(
+      injector!.inject(props, { scope: new Stack(), id: "Listener" }).sslPolicy,
+    ).toBeUndefined();
+  });
+});
+
+describe("ApiGatewayDomainNameDefaultsInjector", () => {
+  it.each([
+    {},
+    { endpointType: EndpointType.REGIONAL },
+    { securityPolicy: undefined, endpointAccessMode: undefined },
+  ])("defaults regional domains to PQ and BASIC: %j", (options) => {
+    const stack = new Stack(
+      new App({ propertyInjectors: layertwoDefaults() }),
+      "Stack",
+    );
+    new DomainName(stack, "Domain", {
+      domainName: "example.com",
+      certificate: new Certificate(stack, "Cert", {
+        domainName: "example.com",
+      }),
+      ...options,
+    });
+
+    Template.fromStack(stack).hasResourceProperties(
+      "AWS::ApiGateway::DomainName",
+      {
+        SecurityPolicy: "SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09",
+        EndpointAccessMode: "BASIC",
+        EndpointConfiguration: { Types: ["REGIONAL"] },
+      },
+    );
+  });
+
+  it("preserves an explicit STRICT access mode", () => {
+    const stack = new Stack(
+      new App({ propertyInjectors: layertwoDefaults() }),
+      "Stack",
+    );
+    new DomainName(stack, "Domain", {
+      domainName: "example.com",
+      certificate: new Certificate(stack, "Cert", {
+        domainName: "example.com",
+      }),
+      endpointAccessMode: EndpointAccessMode.STRICT,
+    });
+
+    Template.fromStack(stack).hasResourceProperties(
+      "AWS::ApiGateway::DomainName",
+      {
+        SecurityPolicy: "SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09",
+        EndpointAccessMode: "STRICT",
+      },
+    );
+  });
+
+  it.each([false, true])(
+    "preserves an explicit policy without adding access mode (token: %s)",
+    (token) => {
+      const stack = new Stack(
+        new App({ propertyInjectors: layertwoDefaults() }),
+        "Stack",
+      );
+      new DomainName(stack, "Domain", {
+        domainName: "example.com",
+        certificate: new Certificate(stack, "Cert", {
+          domainName: "example.com",
+        }),
+        securityPolicy: token
+          ? (new CfnParameter(stack, "Policy").valueAsString as SecurityPolicy)
+          : SecurityPolicy.TLS_1_2,
+      });
+
+      Template.fromStack(stack).hasResourceProperties(
+        "AWS::ApiGateway::DomainName",
+        {
+          SecurityPolicy: token ? { Ref: "Policy" } : "TLS_1_2",
+          EndpointAccessMode: Match.absent(),
+        },
+      );
+    },
+  );
+
+  it.each([undefined, EndpointAccessMode.BASIC, EndpointAccessMode.STRICT])(
+    "fills only a missing mode for an explicit enhanced policy: %s",
+    (endpointAccessMode) => {
+      const stack = new Stack(
+        new App({ propertyInjectors: layertwoDefaults() }),
+        "Stack",
+      );
+      new DomainName(stack, "Domain", {
+        domainName: "example.com",
+        certificate: new Certificate(stack, "Cert", {
+          domainName: "example.com",
+        }),
+        securityPolicy: SecurityPolicy.TLS13_1_3_2025_09,
+        endpointAccessMode,
+      });
+
+      Template.fromStack(stack).hasResourceProperties(
+        "AWS::ApiGateway::DomainName",
+        {
+          SecurityPolicy: "SecurityPolicy_TLS13_1_3_2025_09",
+          EndpointAccessMode: endpointAccessMode ?? "BASIC",
+        },
+      );
+    },
+  );
+
+  it("defaults edge domains to the edge PFS policy", () => {
+    const stack = new Stack(
+      new App({ propertyInjectors: layertwoDefaults() }),
+      "Stack",
+    );
+    new DomainName(stack, "Domain", {
+      domainName: "example.com",
+      certificate: new Certificate(stack, "Cert", {
+        domainName: "example.com",
+      }),
+      endpointType: EndpointType.EDGE,
+    });
+
+    Template.fromStack(stack).hasResourceProperties(
+      "AWS::ApiGateway::DomainName",
+      {
+        SecurityPolicy: "SecurityPolicy_TLS12_PFS_2025_EDGE",
+        EndpointAccessMode: "BASIC",
+        EndpointConfiguration: { Types: ["EDGE"] },
+      },
+    );
+  });
+
+  it.each([
+    [SecurityPolicy.TLS_1_2, "TLS_1_2", undefined],
+    [SecurityPolicy.TLS13_2025_EDGE, "SecurityPolicy_TLS13_2025_EDGE", "BASIC"],
+  ] as const)(
+    "preserves explicit edge policies: %s",
+    (securityPolicy, expected, mode) => {
+      const stack = new Stack(
+        new App({ propertyInjectors: layertwoDefaults() }),
+        "Stack",
+      );
+      new DomainName(stack, "Domain", {
+        domainName: "example.com",
+        certificate: new Certificate(stack, "Cert", {
+          domainName: "example.com",
+        }),
+        endpointType: EndpointType.EDGE,
+        securityPolicy,
+      });
+
+      Template.fromStack(stack).hasResourceProperties(
+        "AWS::ApiGateway::DomainName",
+        {
+          SecurityPolicy: expected,
+          EndpointAccessMode: mode ?? Match.absent(),
+        },
+      );
+    },
+  );
+
+  it("does not hide an incompatible explicit policy", () => {
+    const stack = new Stack(
+      new App({ propertyInjectors: layertwoDefaults() }),
+      "Stack",
+    );
+    expect(
+      () =>
+        new DomainName(stack, "Domain", {
+          domainName: "example.com",
+          certificate: new Certificate(stack, "Cert", {
+            domainName: "example.com",
+          }),
+          endpointType: EndpointType.EDGE,
+          securityPolicy: SecurityPolicy.TLS13_1_2_PFS_PQ_2025_09,
+        }),
+    ).toThrow(/not supported for edge-optimized endpoints/);
+  });
+
+  it("leaves unresolved enhanced-looking policy tokens alone", () => {
+    const stack = new Stack(
+      new App({ propertyInjectors: layertwoDefaults() }),
+      "Stack",
+    );
+    new DomainName(stack, "Domain", {
+      domainName: "example.com",
+      certificate: new Certificate(stack, "Cert", {
+        domainName: "example.com",
+      }),
+      securityPolicy:
+        `SecurityPolicy_${new CfnParameter(stack, "Suffix").valueAsString}` as SecurityPolicy,
+    });
+
+    Template.fromStack(stack).hasResourceProperties(
+      "AWS::ApiGateway::DomainName",
+      {
+        SecurityPolicy: {
+          "Fn::Join": ["", ["SecurityPolicy_", { Ref: "Suffix" }]],
+        },
+        EndpointAccessMode: Match.absent(),
+      },
+    );
+  });
+
+  it("does not choose a policy for a private endpoint", () => {
+    const injector = layertwoDefaults().find(
+      (i) => i.constructUniqueId === DomainName.PROPERTY_INJECTION_ID,
+    );
+    const props = { endpointType: EndpointType.PRIVATE };
+    expect(
+      injector!.inject(props, { scope: new Stack(), id: "Domain" }),
+    ).toEqual(props);
+  });
+
+  it("fills a mode for a known enhanced policy even when endpoint type is unresolved", () => {
+    const stack = new Stack();
+    const injector = layertwoDefaults().find(
+      (i) => i.constructUniqueId === DomainName.PROPERTY_INJECTION_ID,
+    );
+    const props = Object.freeze({
+      endpointType: new CfnParameter(stack, "Type")
+        .valueAsString as EndpointType,
+      securityPolicy: SecurityPolicy.TLS13_1_3_2025_09,
+    });
+    expect(injector!.inject(props, { scope: stack, id: "Domain" })).toEqual({
+      ...props,
+      endpointAccessMode: "BASIC",
+    });
+    expect(props).not.toHaveProperty("endpointAccessMode");
+  });
+
+  it("leaves mTLS domains alone", () => {
+    const stack = new Stack(
+      new App({ propertyInjectors: layertwoDefaults() }),
+      "Stack",
+    );
+    new DomainName(stack, "Domain", {
+      domainName: "example.com",
+      certificate: new Certificate(stack, "Cert", {
+        domainName: "example.com",
+      }),
+      mtls: {
+        bucket: Bucket.fromBucketName(stack, "TrustStore", "trust-store"),
+        key: "trust.pem",
+      },
+    });
+
+    Template.fromStack(stack).hasResourceProperties(
+      "AWS::ApiGateway::DomainName",
+      {
+        SecurityPolicy: Match.absent(),
+        EndpointAccessMode: Match.absent(),
+        MutualTlsAuthentication: {
+          TruststoreUri: "s3://trust-store/trust.pem",
+        },
+      },
+    );
+  });
+
+  it("leaves unresolved endpoint types alone", () => {
+    const stack = new Stack();
+    const props = {
+      endpointType: new CfnParameter(stack, "Type")
+        .valueAsString as EndpointType,
+    };
+    const injector = layertwoDefaults().find(
+      (i) => i.constructUniqueId === DomainName.PROPERTY_INJECTION_ID,
+    );
+    expect(injector).toBeDefined();
+    expect(injector!.inject(props, { scope: stack, id: "Domain" })).toEqual(
+      props,
+    );
+  });
+
+  it("copies props without changing the caller's object", () => {
+    const injector = layertwoDefaults().find(
+      (i) => i.constructUniqueId === DomainName.PROPERTY_INJECTION_ID,
+    );
+    expect(injector).toBeDefined();
+    const props = Object.freeze({
+      securityPolicy: undefined,
+      endpointAccessMode: undefined,
+    });
+    const injected = injector!.inject(props, {
+      scope: new Stack(),
+      id: "Domain",
+    });
+    expect(injected).not.toBe(props);
+    expect(injected.securityPolicy).toBe(
+      "SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09",
+    );
+    expect(injected.endpointAccessMode).toBe("BASIC");
+    expect(props).toEqual({
+      securityPolicy: undefined,
+      endpointAccessMode: undefined,
+    });
+  });
+
+  it("covers domains created by the RestApi helper", () => {
+    const stack = new Stack(
+      new App({ propertyInjectors: layertwoDefaults() }),
+      "Stack",
+    );
+    const api = new RestApi(stack, "Api", {
+      endpointTypes: [EndpointType.REGIONAL],
+      domainName: {
+        domainName: "example.com",
+        certificate: new Certificate(stack, "Cert", {
+          domainName: "example.com",
+        }),
+      },
+    });
+    api.root.addMethod("GET", new MockIntegration());
+
+    Template.fromStack(stack).hasResourceProperties(
+      "AWS::ApiGateway::DomainName",
+      {
+        SecurityPolicy: "SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09",
+        EndpointAccessMode: "BASIC",
+      },
+    );
+    Template.fromStack(stack).hasResourceProperties(
+      "AWS::ApiGateway::RestApi",
+      {
+        SecurityPolicy: Match.absent(),
+      },
+    );
+  });
+});
+
 describe("layertwoDefaults", () => {
   it("registers at the App level for every stack", () => {
     const app = new App({ propertyInjectors: layertwoDefaults() });
@@ -607,6 +1239,9 @@ describe("layertwoDefaults", () => {
       FargateService.PROPERTY_INJECTION_ID,
       Ec2Service.PROPERTY_INJECTION_ID,
       FileSystem.PROPERTY_INJECTION_ID,
+      ApplicationListener.PROPERTY_INJECTION_ID,
+      NetworkListener.PROPERTY_INJECTION_ID,
+      DomainName.PROPERTY_INJECTION_ID,
     ]);
   });
 });

@@ -4793,6 +4793,149 @@ must belong to the Python family.
 
 ## Classes <a name="Classes" id="Classes"></a>
 
+### ApiGatewayDomainNameDefaultsInjector <a name="ApiGatewayDomainNameDefaultsInjector" id="@layertwo/cdk-constructs.ApiGatewayDomainNameDefaultsInjector"></a>
+
+- *Implements:* aws-cdk-lib.IPropertyInjector
+
+REST API domain TLS defaults: regional hybrid PQ and edge PFS.
+
+Explicit props win.
+Known enhanced policies default to BASIC access mode. mTLS domains are unchanged.
+
+#### Initializers <a name="Initializers" id="@layertwo/cdk-constructs.ApiGatewayDomainNameDefaultsInjector.Initializer"></a>
+
+```typescript
+import { ApiGatewayDomainNameDefaultsInjector } from '@layertwo/cdk-constructs'
+
+new ApiGatewayDomainNameDefaultsInjector()
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.ApiGatewayDomainNameDefaultsInjector.inject">inject</a></code> | The injector to be applied to the constructor properties of the Construct. |
+
+---
+
+##### `inject` <a name="inject" id="@layertwo/cdk-constructs.ApiGatewayDomainNameDefaultsInjector.inject"></a>
+
+```typescript
+public inject(originalProps: any, _context: InjectionContext): any
+```
+
+The injector to be applied to the constructor properties of the Construct.
+
+###### `originalProps`<sup>Required</sup> <a name="originalProps" id="@layertwo/cdk-constructs.ApiGatewayDomainNameDefaultsInjector.inject.parameter.originalProps"></a>
+
+- *Type:* any
+
+---
+
+###### `_context`<sup>Required</sup> <a name="_context" id="@layertwo/cdk-constructs.ApiGatewayDomainNameDefaultsInjector.inject.parameter._context"></a>
+
+- *Type:* aws-cdk-lib.InjectionContext
+
+---
+
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.ApiGatewayDomainNameDefaultsInjector.property.constructUniqueId">constructUniqueId</a></code> | <code>string</code> | The unique Id of the Construct class. |
+
+---
+
+##### `constructUniqueId`<sup>Required</sup> <a name="constructUniqueId" id="@layertwo/cdk-constructs.ApiGatewayDomainNameDefaultsInjector.property.constructUniqueId"></a>
+
+```typescript
+public readonly constructUniqueId: string;
+```
+
+- *Type:* string
+
+The unique Id of the Construct class.
+
+---
+
+
+### ApplicationListenerDefaultsInjector <a name="ApplicationListenerDefaultsInjector" id="@layertwo/cdk-constructs.ApplicationListenerDefaultsInjector"></a>
+
+- *Implements:* aws-cdk-lib.IPropertyInjector
+
+ALB HTTPS listener hybrid post-quantum TLS defaults.
+
+Explicit props win.
+
+#### Initializers <a name="Initializers" id="@layertwo/cdk-constructs.ApplicationListenerDefaultsInjector.Initializer"></a>
+
+```typescript
+import { ApplicationListenerDefaultsInjector } from '@layertwo/cdk-constructs'
+
+new ApplicationListenerDefaultsInjector()
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.ApplicationListenerDefaultsInjector.inject">inject</a></code> | The injector to be applied to the constructor properties of the Construct. |
+
+---
+
+##### `inject` <a name="inject" id="@layertwo/cdk-constructs.ApplicationListenerDefaultsInjector.inject"></a>
+
+```typescript
+public inject(originalProps: any, _context: InjectionContext): any
+```
+
+The injector to be applied to the constructor properties of the Construct.
+
+###### `originalProps`<sup>Required</sup> <a name="originalProps" id="@layertwo/cdk-constructs.ApplicationListenerDefaultsInjector.inject.parameter.originalProps"></a>
+
+- *Type:* any
+
+---
+
+###### `_context`<sup>Required</sup> <a name="_context" id="@layertwo/cdk-constructs.ApplicationListenerDefaultsInjector.inject.parameter._context"></a>
+
+- *Type:* aws-cdk-lib.InjectionContext
+
+---
+
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.ApplicationListenerDefaultsInjector.property.constructUniqueId">constructUniqueId</a></code> | <code>string</code> | The unique Id of the Construct class. |
+
+---
+
+##### `constructUniqueId`<sup>Required</sup> <a name="constructUniqueId" id="@layertwo/cdk-constructs.ApplicationListenerDefaultsInjector.property.constructUniqueId"></a>
+
+```typescript
+public readonly constructUniqueId: string;
+```
+
+- *Type:* string
+
+The unique Id of the Construct class.
+
+---
+
+
 ### AutoScalingGroupDefaultsInjector <a name="AutoScalingGroupDefaultsInjector" id="@layertwo/cdk-constructs.AutoScalingGroupDefaultsInjector"></a>
 
 - *Implements:* aws-cdk-lib.IPropertyInjector
@@ -5349,6 +5492,77 @@ The injector to be applied to the constructor properties of the Construct.
 ---
 
 ##### `constructUniqueId`<sup>Required</sup> <a name="constructUniqueId" id="@layertwo/cdk-constructs.LogGroupDefaultsInjector.property.constructUniqueId"></a>
+
+```typescript
+public readonly constructUniqueId: string;
+```
+
+- *Type:* string
+
+The unique Id of the Construct class.
+
+---
+
+
+### NetworkListenerDefaultsInjector <a name="NetworkListenerDefaultsInjector" id="@layertwo/cdk-constructs.NetworkListenerDefaultsInjector"></a>
+
+- *Implements:* aws-cdk-lib.IPropertyInjector
+
+NLB TLS listener hybrid post-quantum TLS defaults.
+
+Explicit props win.
+
+#### Initializers <a name="Initializers" id="@layertwo/cdk-constructs.NetworkListenerDefaultsInjector.Initializer"></a>
+
+```typescript
+import { NetworkListenerDefaultsInjector } from '@layertwo/cdk-constructs'
+
+new NetworkListenerDefaultsInjector()
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.NetworkListenerDefaultsInjector.inject">inject</a></code> | The injector to be applied to the constructor properties of the Construct. |
+
+---
+
+##### `inject` <a name="inject" id="@layertwo/cdk-constructs.NetworkListenerDefaultsInjector.inject"></a>
+
+```typescript
+public inject(originalProps: any, _context: InjectionContext): any
+```
+
+The injector to be applied to the constructor properties of the Construct.
+
+###### `originalProps`<sup>Required</sup> <a name="originalProps" id="@layertwo/cdk-constructs.NetworkListenerDefaultsInjector.inject.parameter.originalProps"></a>
+
+- *Type:* any
+
+---
+
+###### `_context`<sup>Required</sup> <a name="_context" id="@layertwo/cdk-constructs.NetworkListenerDefaultsInjector.inject.parameter._context"></a>
+
+- *Type:* aws-cdk-lib.InjectionContext
+
+---
+
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.NetworkListenerDefaultsInjector.property.constructUniqueId">constructUniqueId</a></code> | <code>string</code> | The unique Id of the Construct class. |
+
+---
+
+##### `constructUniqueId`<sup>Required</sup> <a name="constructUniqueId" id="@layertwo/cdk-constructs.NetworkListenerDefaultsInjector.property.constructUniqueId"></a>
 
 ```typescript
 public readonly constructUniqueId: string;
