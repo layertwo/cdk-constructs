@@ -1,6 +1,6 @@
 import { Stack } from "aws-cdk-lib";
 import { Template, Match } from "aws-cdk-lib/assertions";
-import { GitHubOidcRole } from "../src";
+import { ForgejoOidcRole, GitHubOidcRole } from "../src";
 
 describe("GitHubOidcRole", () => {
   const stack = new Stack();
@@ -87,6 +87,110 @@ describe("GitHubOidcRole", () => {
               StringLike: {
                 "token.actions.githubusercontent.com:sub":
                   "repo:owner/repo:environment:production",
+              },
+            },
+          },
+        ],
+      },
+    });
+  });
+});
+
+describe("ForgejoOidcRole", () => {
+  const stack = new Stack();
+  new ForgejoOidcRole(stack, "ForgejoRoleWithOwnerRepo", {
+    host: "code.layertwo.dev",
+    owner: "owner",
+    repo: "repo",
+    roleName: "ForgejoRoleWithOwnerRepo",
+  });
+  new ForgejoOidcRole(stack, "ForgejoRoleWithBranch", {
+    host: "code.layertwo.dev",
+    owner: "owner",
+    repo: "repo",
+    branch: "mainline",
+    roleName: "ForgejoRoleWithBranch",
+  });
+  new ForgejoOidcRole(stack, "ForgejoRoleWithPullRequest", {
+    host: "code.layertwo.dev",
+    owner: "owner",
+    repo: "repo",
+    pullRequest: true,
+    roleName: "ForgejoRoleWithPullRequest",
+  });
+  const template = Template.fromStack(stack);
+  const baseStatementProps = {
+    Action: "sts:AssumeRoleWithWebIdentity",
+    Effect: "Allow",
+    Principal: {
+      Federated: { Ref: Match.stringLikeRegexp("ForgejoOidcProvider.*") },
+    },
+  };
+
+  it("should create the provider for the Actions issuer", () => {
+    template.hasResourceProperties("Custom::AWSCDKOpenIdConnectProvider", {
+      Url: "https://code.layertwo.dev/api/actions",
+      ClientIDList: ["sts.amazonaws.com"],
+    });
+  });
+
+  it("should create a role for scoped repo", () => {
+    template.hasResourceProperties("AWS::IAM::Role", {
+      RoleName: "ForgejoRoleWithOwnerRepo",
+      AssumeRolePolicyDocument: {
+        Statement: [
+          {
+            ...baseStatementProps,
+            Condition: {
+              StringEquals: {
+                "code.layertwo.dev/api/actions:aud": "sts.amazonaws.com",
+              },
+              StringLike: {
+                "code.layertwo.dev/api/actions:sub": "repo:owner/repo:*",
+              },
+            },
+          },
+        ],
+      },
+    });
+  });
+
+  it("should create a role for branch", () => {
+    template.hasResourceProperties("AWS::IAM::Role", {
+      RoleName: "ForgejoRoleWithBranch",
+      AssumeRolePolicyDocument: {
+        Statement: [
+          {
+            ...baseStatementProps,
+            Condition: {
+              StringEquals: {
+                "code.layertwo.dev/api/actions:aud": "sts.amazonaws.com",
+              },
+              StringLike: {
+                "code.layertwo.dev/api/actions:sub":
+                  "repo:owner/repo:ref:refs/heads/mainline",
+              },
+            },
+          },
+        ],
+      },
+    });
+  });
+
+  it("should create a role for pull requests", () => {
+    template.hasResourceProperties("AWS::IAM::Role", {
+      RoleName: "ForgejoRoleWithPullRequest",
+      AssumeRolePolicyDocument: {
+        Statement: [
+          {
+            ...baseStatementProps,
+            Condition: {
+              StringEquals: {
+                "code.layertwo.dev/api/actions:aud": "sts.amazonaws.com",
+              },
+              StringLike: {
+                "code.layertwo.dev/api/actions:sub":
+                  "repo:owner/repo:pull_request",
               },
             },
           },
