@@ -6307,6 +6307,68 @@ The unique Id of the Construct class.
 ---
 
 
+### LayertwoAlarmAction <a name="LayertwoAlarmAction" id="@layertwo/cdk-constructs.LayertwoAlarmAction"></a>
+
+CloudWatch alarm action that publishes to the Layertwo monitoring account's regional `alarms` topic.
+
+#### Initializers <a name="Initializers" id="@layertwo/cdk-constructs.LayertwoAlarmAction.Initializer"></a>
+
+```typescript
+import { LayertwoAlarmAction } from '@layertwo/cdk-constructs'
+
+new LayertwoAlarmAction(scope: Construct, id: string)
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.LayertwoAlarmAction.Initializer.parameter.scope">scope</a></code> | <code>constructs.Construct</code> | *No description.* |
+| <code><a href="#@layertwo/cdk-constructs.LayertwoAlarmAction.Initializer.parameter.id">id</a></code> | <code>string</code> | *No description.* |
+
+---
+
+##### `scope`<sup>Required</sup> <a name="scope" id="@layertwo/cdk-constructs.LayertwoAlarmAction.Initializer.parameter.scope"></a>
+
+- *Type:* constructs.Construct
+
+---
+
+##### `id`<sup>Required</sup> <a name="id" id="@layertwo/cdk-constructs.LayertwoAlarmAction.Initializer.parameter.id"></a>
+
+- *Type:* string
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.LayertwoAlarmAction.bind">bind</a></code> | Returns an alarm action configuration to use an SNS topic as an alarm action. |
+
+---
+
+##### `bind` <a name="bind" id="@layertwo/cdk-constructs.LayertwoAlarmAction.bind"></a>
+
+```typescript
+public bind(_scope: Construct, _alarm: IAlarm): AlarmActionConfig
+```
+
+Returns an alarm action configuration to use an SNS topic as an alarm action.
+
+###### `_scope`<sup>Required</sup> <a name="_scope" id="@layertwo/cdk-constructs.LayertwoAlarmAction.bind.parameter._scope"></a>
+
+- *Type:* constructs.Construct
+
+---
+
+###### `_alarm`<sup>Required</sup> <a name="_alarm" id="@layertwo/cdk-constructs.LayertwoAlarmAction.bind.parameter._alarm"></a>
+
+- *Type:* aws-cdk-lib.aws_cloudwatch.IAlarm
+
+---
+
+
+
+
 ### LogGroupDefaultsInjector <a name="LogGroupDefaultsInjector" id="@layertwo/cdk-constructs.LogGroupDefaultsInjector"></a>
 
 - *Implements:* aws-cdk-lib.IPropertyInjector
