@@ -26,6 +26,7 @@
     "@types/node",
     "@typescript-eslint/eslint-plugin",
     "@typescript-eslint/parser",
+    "cdk-monitoring-constructs",
     "commit-and-tag-version",
     "eslint",
     "jest-junit",

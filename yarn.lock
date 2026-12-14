@@ -1706,6 +1706,11 @@ case@1.6.3, case@^1.6.3:
   resolved "https://registry.yarnpkg.com/case/-/case-1.6.3.tgz#0a4386e3e9825351ca2e6216c60467ff5f1ea1c9"
   integrity sha512-mzDSXIPaFwVDvZAHqZ9VlbyF4yyXRuX6IvB06WvPYkqJVO24kX1PPhv9bfpKNFZyxYFmmgo03HUiD8iklmJYRQ==
 
+cdk-monitoring-constructs@^11.0.0:
+  version "11.0.0"
+  resolved "https://registry.yarnpkg.com/cdk-monitoring-constructs/-/cdk-monitoring-constructs-11.0.0.tgz#fd84914b5f3748f2d8a3003182c95e0f547998fb"
+  integrity sha512-FSMXAKwVlqPoWINSTb6xjXVGGFgM8do+ePNJFRRFG9ZQNfaPGAsn/K1jkfK/PUxs49So4oAA6F2ehdOno4oOrA==
+
 chalk@^2.4.2:
   version "2.4.2"
   resolved "https://registry.yarnpkg.com/chalk/-/chalk-2.4.2.tgz#cd42541677a54333cf541a49108c1432b44c9424"
