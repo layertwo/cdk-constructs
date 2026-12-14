@@ -24,6 +24,9 @@ const project = new awscdk.AwsCdkConstructLibrary({
 // Local design and plan notes stay out of the repo.
 project.addGitIgnore("/docs/");
 
+// Type-check compatibility with cdk-monitoring-constructs without shipping it.
+project.addDevDeps("cdk-monitoring-constructs@^11.0.0");
+
 const bundling = project.github?.addWorkflow("bundling");
 bundling?.on({ pullRequest: {}, workflowDispatch: {} });
 bundling?.addJob("bundling", {

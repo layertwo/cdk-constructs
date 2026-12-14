@@ -3883,6 +3883,36 @@ A name for the IAM role.
 
 ---
 
+### LayertwoAlarmActionStrategyProps <a name="LayertwoAlarmActionStrategyProps" id="@layertwo/cdk-constructs.LayertwoAlarmActionStrategyProps"></a>
+
+Structural subset of cdk-monitoring-constructs' `AlarmActionStrategyProps`.
+
+#### Initializer <a name="Initializer" id="@layertwo/cdk-constructs.LayertwoAlarmActionStrategyProps.Initializer"></a>
+
+```typescript
+import { LayertwoAlarmActionStrategyProps } from '@layertwo/cdk-constructs'
+
+const layertwoAlarmActionStrategyProps: LayertwoAlarmActionStrategyProps = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.LayertwoAlarmActionStrategyProps.property.alarm">alarm</a></code> | <code>aws-cdk-lib.aws_cloudwatch.AlarmBase</code> | *No description.* |
+
+---
+
+##### `alarm`<sup>Required</sup> <a name="alarm" id="@layertwo/cdk-constructs.LayertwoAlarmActionStrategyProps.property.alarm"></a>
+
+```typescript
+public readonly alarm: AlarmBase;
+```
+
+- *Type:* aws-cdk-lib.aws_cloudwatch.AlarmBase
+
+---
+
 ### PythonFunctionProps <a name="PythonFunctionProps" id="@layertwo/cdk-constructs.PythonFunctionProps"></a>
 
 Options for `PythonFunction`.
@@ -6363,6 +6393,46 @@ Returns an alarm action configuration to use an SNS topic as an alarm action.
 ###### `_alarm`<sup>Required</sup> <a name="_alarm" id="@layertwo/cdk-constructs.LayertwoAlarmAction.bind.parameter._alarm"></a>
 
 - *Type:* aws-cdk-lib.aws_cloudwatch.IAlarm
+
+---
+
+
+
+
+### LayertwoAlarmActionStrategy <a name="LayertwoAlarmActionStrategy" id="@layertwo/cdk-constructs.LayertwoAlarmActionStrategy"></a>
+
+`IAlarmActionStrategy` for cdk-monitoring-constructs that publishes to the Layertwo monitoring account's regional `alarms` topic.
+
+#### Initializers <a name="Initializers" id="@layertwo/cdk-constructs.LayertwoAlarmActionStrategy.Initializer"></a>
+
+```typescript
+import { LayertwoAlarmActionStrategy } from '@layertwo/cdk-constructs'
+
+new LayertwoAlarmActionStrategy()
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@layertwo/cdk-constructs.LayertwoAlarmActionStrategy.addAlarmActions">addAlarmActions</a></code> | *No description.* |
+
+---
+
+##### `addAlarmActions` <a name="addAlarmActions" id="@layertwo/cdk-constructs.LayertwoAlarmActionStrategy.addAlarmActions"></a>
+
+```typescript
+public addAlarmActions(props: LayertwoAlarmActionStrategyProps): void
+```
+
+###### `props`<sup>Required</sup> <a name="props" id="@layertwo/cdk-constructs.LayertwoAlarmActionStrategy.addAlarmActions.parameter.props"></a>
+
+- *Type:* <a href="#@layertwo/cdk-constructs.LayertwoAlarmActionStrategyProps">LayertwoAlarmActionStrategyProps</a>
 
 ---
 
